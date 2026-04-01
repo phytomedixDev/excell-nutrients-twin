@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Excell Nutrients | Digital Twin Health Assessment</title>
+<meta name="description" content="AI-powered personalised supplement protocols for aging, skin health and chronic wellness. GCC & Africa's most advanced home treatment platform.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ─────────────────────────────────────────────────── */
+:root {
+  --sage:       #2d6a4f;
+  --sage-mid:   #40916c;
+  --sage-light: #74c69d;
+  --sage-pale:  #d8f3dc;
+  --sage-ultra: #f0faf3;
+  --gold:       #b5924c;
+  --gold-mid:   #c9a96e;
+  --gold-pale:  #fdf3e3;
+  --gold-ultra: #fffbf4;
+  --ink:        #0d1a14;
+  --ink-soft:   #3a4a41;
+  --ink-muted:  #6b7d72;
+  --cream:      #faf8f4;
+  --white:      #ffffff;
+  --border:     rgba(45,106,79,0.14);
+  --border-gold:rgba(181,146,76,0.22);
+  --red:        #b91c1c;
+  --red-pale:   #fef2f2;
+  --amber:      #b45309;
+  --amber-pale: #fffbeb;
+  --blue:       #1e40af;
+  --improving:  #2d6a4f;
+  --stable:     #1e40af;
+  --declining:  #b91c1c;
+  --baseline:   #6b7d72;
+  --ff-display: 'Cormorant Garamond', Georgia, serif;
+  --ff-body:    'DM Sans', sans-serif;
+  --ff-mono:    'DM Mono', monospace;
+  --ease:       cubic-bezier(0.22,1,0.36,1);
+  --radius:     12px;
+  --radius-lg:  16px;
+  --radius-xl:  20px;
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+* { -webkit-tap-highlight-color:transparent; }
+html { scroll-behavior:smooth; }
+body {
+  font-family: var(--ff-body);
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+  padding: 0 0 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+}
+
+/* ── NOISE TEXTURE ──────────────────────────────────────────── */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:0; opacity:.5;
+}
+
+/* ── HEADER ─────────────────────────────────────────────────── */
+.site-header {
+  width:100%; max-width:720px;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:20px 20px 18px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:28px;
+  position:relative; z-index:1;
+}
+.header-logo {
+  display:flex; align-items:center; gap:10px;
+  text-decoration:none;
+}
+.logo-mark {
+  width:36px; height:36px;
+  background:var(--sage);
+  border-radius:8px;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.logo-mark svg { width:20px; height:20px; }
+.logo-text {
+  font-family: var(--ff-display);
+  font-size:1.35rem; font-weight:600;
+  color:var(--ink); letter-spacing:-0.01em;
+  line-height:1;
+}
+.logo-text span { color:var(--gold); }
+.header-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+.engine-badge {
+  font-family:var(--ff-mono);
+  font-size:9px; font-weight:500;
+  color:var(--sage); background:var(--sage-pale);
+  border:1px solid rgba(116,198,157,0.4);
+  padding:4px 10px; border-radius:20px; letter-spacing:.6px;
+}
+.session-indicator {
+  font-family:var(--ff-mono); font-size:9px;
+  color:var(--sage); background:var(--sage-pale);
+  border:1px solid rgba(116,198,157,0.4);
+  padding:4px 10px; border-radius:20px;
+  display:none; align-items:center; gap:5px;
+}
+.session-indicator.active { display:inline-flex; }
+.session-indicator::before { content:'●'; font-size:7px; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:.4} }
+.logout-btn {
+  font-family:var(--ff-body); font-size:11px; font-weight:500;
+  color:var(--ink-muted); background:none;
+  border:1px solid var(--border); padding:5px 13px;
+  border-radius:20px; cursor:pointer;
+  transition:all .2s; display:none;
+}
+.logout-btn:hover { border-color:var(--sage); color:var(--sage); }
+.lang-btn {
+  font-family:var(--ff-body); font-size:11px; font-weight:500;
+  color:var(--ink-muted); background:none;
+  border:1px solid var(--border); padding:5px 13px;
+  border-radius:20px; cursor:pointer; transition:all .2s;
+}
+.lang-btn:hover { border-color:var(--gold); color:var(--gold); }
+.back-link {
+  font-family:var(--ff-body); font-size:11px; font-weight:400;
+  color:var(--ink-muted); text-decoration:none;
+  display:flex; align-items:center; gap:5px;
+  transition:color .2s;
+}
+.back-link:hover { color:var(--sage); }
+
+/* ── CONTAINER ──────────────────────────────────────────────── */
+.container { width:100%; max-width:720px; padding:0 20px; position:relative; z-index:1; }
+
+/* ── CARD BASE ──────────────────────────────────────────────── */
+.card {
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:28px 26px;
+  margin-bottom:14px;
+  position:relative;
+}
+.card-gold {
+  background:var(--gold-ultra);
+  border-color:var(--border-gold);
+}
+.card-sage {
+  background:var(--sage-ultra);
+  border-color:rgba(116,198,157,0.3);
+}
+
+/* ── AUTH SCREENS ───────────────────────────────────────────── */
+#loginScreen { width:100%; max-width:440px; margin:0 auto; animation:fadeUp .4s var(--ease); }
+#registerScreen { width:100%; max-width:460px; margin:0 auto; animation:fadeUp .4s var(--ease); display:none; }
+#regSuccessScreen { width:100%; max-width:440px; margin:0 auto; animation:fadeUp .4s var(--ease); display:none; }
+
+.auth-eyebrow {
+  display:inline-flex; align-items:center; gap:8px;
+  font-size:.68rem; font-weight:500; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--gold);
+  margin-bottom:1rem;
+}
+.auth-eyebrow::before { content:''; display:block; width:18px; height:1px; background:var(--gold); }
+.auth-heading {
+  font-family:var(--ff-display);
+  font-size:1.9rem; font-weight:300;
+  color:var(--ink); line-height:1.1; margin-bottom:6px;
+}
+.auth-heading em { font-style:italic; color:var(--sage); }
+.auth-sub {
+  font-size:.82rem; font-weight:300;
+  color:var(--ink-muted); margin-bottom:24px; line-height:1.65;
+}
+
+/* FORM FIELDS */
+.field-group { margin-bottom:14px; }
+.field-group label {
+  display:block; font-size:.68rem; font-weight:500;
+  letter-spacing:.07em; color:var(--ink-muted);
+  text-transform:uppercase; margin-bottom:6px;
+}
+.field-group input,
+.field-group select {
+  width:100%; padding:12px 14px;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius);
+  font-family:var(--ff-body); font-size:15px;
+  color:var(--ink); background:var(--white);
+  transition:border-color .15s;
+  -webkit-appearance:none; min-height:48px;
+}
+.field-group input:focus,
+.field-group select:focus { outline:none; border-color:var(--sage); }
+.field-group input.error { border-color:var(--red); }
+.field-group input.success { border-color:var(--sage-light); }
+.field-hint {
+  font-size:.7rem; color:var(--ink-muted);
+  margin-top:4px; display:block; line-height:1.5;
+}
+
+/* PRIMARY BUTTON */
+.btn-primary {
+  width:100%; padding:15px 20px;
+  background:var(--sage); color:white;
+  border:none; border-radius:var(--radius);
+  font-family:var(--ff-display); font-size:1rem;
+  font-weight:400; letter-spacing:.03em;
+  cursor:pointer; transition:all .2s var(--ease);
+  min-height:52px; display:flex; align-items:center;
+  justify-content:center; gap:8px;
+}
+.btn-primary:hover { background:var(--sage-mid); transform:translateY(-1px); }
+.btn-primary:active { transform:none; }
+.btn-primary:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+.btn-outline {
+  padding:13px 20px;
+  background:none; color:var(--ink-soft);
+  border:1.5px solid var(--border);
+  border-radius:var(--radius);
+  font-family:var(--ff-body); font-size:.83rem;
+  font-weight:500; cursor:pointer;
+  transition:all .15s; min-height:48px;
+}
+.btn-outline:hover { background:var(--sage-ultra); border-color:var(--sage); color:var(--sage); }
+
+/* AUTH ERRORS / NOTES */
+.auth-error {
+  background:var(--red-pale); border:1px solid rgba(185,28,28,.2);
+  border-radius:var(--radius); padding:11px 14px;
+  font-size:.78rem; color:var(--red); margin-top:12px;
+  display:none; line-height:1.55;
+}
+.auth-note {
+  background:var(--sage-pale); border:1px solid rgba(116,198,157,.4);
+  border-radius:var(--radius); padding:11px 14px;
+  font-size:.72rem; color:var(--sage); margin-top:14px;
+  line-height:1.65; text-align:center;
+}
+.auth-switch {
+  text-align:center; font-size:.78rem; color:var(--ink-muted);
+  margin-top:14px;
+}
+.auth-switch a { color:var(--sage); font-weight:500; text-decoration:none; cursor:pointer; }
+
+/* REGISTRATION STEPS */
+.reg-steps {
+  display:flex; align-items:center; gap:0;
+  margin-bottom:26px; padding:0 4px;
+}
+.reg-step {
+  display:flex; flex-direction:column;
+  align-items:center; gap:5px;
+  flex:1; position:relative;
+}
+.reg-step:not(:last-child)::after {
+  content:''; position:absolute;
+  top:13px; left:50%; width:100%; height:2px;
+  background:var(--border); transition:background .3s; z-index:0;
+}
+.reg-step.done:not(:last-child)::after { background:var(--sage); }
+.reg-step .step-dot {
+  width:28px; height:28px; border-radius:50%;
+  border:2px solid var(--border); background:var(--white);
+  color:var(--ink-muted); display:flex; align-items:center;
+  justify-content:center; font-family:var(--ff-mono);
+  font-size:11px; font-weight:500; transition:all .2s;
+  z-index:1; position:relative; flex-shrink:0;
+}
+.reg-step.active .step-dot { border-color:var(--sage); background:var(--sage); color:white; }
+.reg-step.done .step-dot { border-color:var(--sage); background:var(--sage); color:white; }
+.reg-step.done .step-dot::after { content:'✓'; font-size:11px; }
+.reg-step.done .step-dot span { display:none; }
+.reg-step-label {
+  font-size:9px; font-weight:500; letter-spacing:.4px;
+  text-transform:uppercase; color:var(--ink-muted); text-align:center;
+}
+.reg-step.active .reg-step-label { color:var(--sage); }
+.reg-step.done .reg-step-label { color:var(--sage); }
+.reg-panel { display:none; }
+.reg-panel.active { display:block; animation:fadeUp .25s var(--ease); }
+.reg-nav {
+  display:flex; gap:10px; margin-top:6px;
+  align-items:center; justify-content:space-between;
+}
+.reg-nav-counter { font-size:.7rem; color:var(--ink-muted); }
+.reg-confirm-box {
+  background:var(--cream); border:1px solid var(--border);
+  border-radius:var(--radius); padding:16px 18px;
+  margin-bottom:16px; display:grid; gap:10px;
+}
+.reg-confirm-row { display:flex; justify-content:space-between; align-items:center; }
+.reg-confirm-key {
+  font-size:.65rem; font-weight:500; color:var(--ink-muted);
+  text-transform:uppercase; letter-spacing:.05em;
+}
+.reg-confirm-val {
+  font-family:var(--ff-mono); font-size:.78rem; color:var(--ink);
+}
+
+/* PIN STRENGTH */
+.pin-strength-bar { height:3px; background:var(--border); border-radius:2px; margin:6px 0 3px; overflow:hidden; }
+.pin-strength-fill { height:100%; border-radius:2px; width:0; transition:width .3s,background .3s; }
+.pin-strength-text { font-size:.65rem; font-weight:500; }
+.pin-strength-text.weak   { color:var(--red); }
+.pin-strength-text.medium { color:var(--amber); }
+.pin-strength-text.strong { color:var(--sage); }
+.pin-match-msg { font-size:.7rem; font-weight:500; margin-top:5px; min-height:16px; }
+.pin-match-msg.match   { color:var(--sage); }
+.pin-match-msg.nomatch { color:var(--red); }
+
+/* SUCCESS SCREEN */
+.success-emoji { font-size:52px; display:block; text-align:center; margin-bottom:16px; }
+.pin-reveal {
+  background:var(--sage-pale); border:1px solid rgba(116,198,157,.4);
+  border-radius:var(--radius-lg); padding:20px 22px; margin-bottom:18px;
+}
+.pin-reveal-label {
+  font-family:var(--ff-mono); font-size:.65rem; font-weight:500;
+  color:var(--sage); text-transform:uppercase; letter-spacing:.1em; margin-bottom:8px;
+}
+.pin-reveal-value {
+  font-family:var(--ff-mono); font-size:2rem; font-weight:500;
+  color:var(--ink); letter-spacing:8px; margin-bottom:6px;
+}
+.pin-save-warning {
+  background:var(--gold-pale); border:1px solid var(--border-gold);
+  border-radius:var(--radius); padding:12px 14px;
+  font-size:.75rem; color:var(--amber); margin-bottom:18px; line-height:1.6;
+}
+
+/* SESSION WARNING */
+.session-warning {
+  background:var(--amber-pale); border:1px solid rgba(180,83,9,.2);
+  border-radius:var(--radius); padding:10px 14px;
+  font-size:.75rem; color:var(--amber); margin-bottom:14px;
+  display:none; line-height:1.5;
+}
+.session-warning a { color:var(--amber); font-weight:500; }
+
+/* ── TAB BAR ────────────────────────────────────────────────── */
+.tab-bar {
+  display:flex; gap:6px;
+  background:var(--white); border:1px solid var(--border);
+  border-radius:var(--radius-lg); padding:5px; margin-bottom:18px;
+}
+.tab-btn {
+  flex:1; padding:10px 14px;
+  border:none; border-radius:var(--radius);
+  background:none; cursor:pointer;
+  color:var(--ink-muted); font-family:var(--ff-body);
+  font-size:.83rem; font-weight:500;
+  transition:all .15s; min-height:44px;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+}
+.tab-btn.active { background:var(--sage); color:white; }
+.tab-btn .tab-icon { font-size:14px; }
+
+/* ── PHASE WIZARD ───────────────────────────────────────────── */
+.phase-stepper {
+  display:flex; align-items:center; gap:0;
+  margin-bottom:24px; padding:0 4px; overflow:hidden;
+}
+.phase-step {
+  display:flex; flex-direction:column;
+  align-items:center; gap:5px;
+  flex:1; position:relative; cursor:default; min-width:0;
+}
+.phase-step:not(:last-child)::after {
+  content:''; position:absolute;
+  top:13px; left:50%; width:100%; height:2px;
+  background:var(--border); transition:background .3s; z-index:0;
+}
+.phase-step.done:not(:last-child)::after { background:var(--sage); }
+.step-dot {
+  width:28px; height:28px; border-radius:50%;
+  border:2px solid var(--border); background:var(--white);
+  color:var(--ink-muted); display:flex; align-items:center;
+  justify-content:center; font-family:var(--ff-mono);
+  font-size:11px; font-weight:500; transition:all .2s;
+  z-index:1; position:relative; flex-shrink:0;
+}
+.phase-step.active .step-dot { border-color:var(--sage); background:var(--sage); color:white; }
+.phase-step.done .step-dot { border-color:var(--sage); background:var(--sage); color:white; }
+.phase-step.done .step-dot::after { content:'✓'; font-size:11px; }
+.phase-step.done .step-dot span { display:none; }
+.step-label {
+  font-size:9px; font-weight:500; letter-spacing:.4px;
+  text-transform:uppercase; color:var(--ink-muted);
+  text-align:center; white-space:nowrap;
+}
+.phase-step.active .step-label { color:var(--sage); }
+.phase-step.done .step-label { color:var(--sage); }
+.phase-panel { display:none; }
+.phase-panel.active { display:block; animation:fadeUp .25s var(--ease); }
+
+.phase-heading {
+  font-family:var(--ff-display);
+  font-size:1.55rem; font-weight:300;
+  color:var(--ink); margin-bottom:4px; line-height:1.1;
+}
+.phase-heading em { font-style:italic; color:var(--sage); }
+.phase-sub {
+  font-size:.82rem; font-weight:300;
+  color:var(--ink-muted); margin-bottom:22px; line-height:1.6;
+}
+
+/* FORM ROWS */
+.field-label {
+  display:block; font-size:.65rem; font-weight:500;
+  letter-spacing:.07em; color:var(--ink-muted);
+  margin-bottom:7px; text-transform:uppercase;
+}
+input[type="text"],input[type="number"],input[type="email"],select {
+  width:100%; padding:11px 13px;
+  border:1.5px solid var(--border); border-radius:var(--radius);
+  font-family:var(--ff-body); font-size:15px;
+  color:var(--ink); background:var(--white);
+  transition:border-color .15s; -webkit-appearance:none; min-height:44px;
+}
+input:focus,select:focus { outline:none; border-color:var(--sage); }
+input.error { border-color:var(--red); }
+.field-row { display:grid; gap:12px; margin-bottom:14px; }
+.field-row.two-col { grid-template-columns:1fr 1fr; }
+.field-hint { font-size:.68rem; color:var(--ink-muted); margin-top:4px; opacity:.85; }
+
+/* RADIO TILES */
+.radio-group { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+.radio-opt {
+  flex:1; min-width:calc(33.33% - 8px); padding:12px 8px;
+  border:1.5px solid var(--border); border-radius:var(--radius);
+  cursor:pointer; text-align:center; font-size:.8rem;
+  color:var(--ink-muted); transition:all .15s;
+  display:flex; flex-direction:column; align-items:center;
+  gap:4px; min-height:64px; justify-content:center;
+  touch-action:manipulation; user-select:none;
+}
+.radio-opt input[type="radio"] { display:none; }
+.radio-opt.selected { border-color:var(--sage); background:var(--sage-pale); color:var(--sage); }
+.radio-opt .radio-icon { font-size:16px; }
+.radio-opt .radio-text { font-size:.68rem; font-weight:500; text-transform:uppercase; letter-spacing:.3px; }
+
+/* CHECKBOX SIGNALS */
+.signals-label {
+  font-size:.65rem; font-weight:500; color:var(--ink-muted);
+  text-transform:uppercase; letter-spacing:.05em;
+  margin-bottom:10px; display:block;
+}
+.signal-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:14px; }
+.signal-label {
+  display:flex; align-items:center; gap:9px;
+  padding:12px 13px; border:1.5px solid var(--border);
+  border-radius:var(--radius); font-size:.82rem;
+  color:var(--ink); cursor:pointer;
+  transition:all .15s; background:var(--white);
+  min-height:48px; touch-action:manipulation; user-select:none;
+}
+.signal-label:hover { background:var(--sage-ultra); border-color:rgba(116,198,157,.4); }
+.signal-label input[type="checkbox"] { display:none; }
+.signal-label .dot {
+  width:18px; height:18px; border:2px solid var(--border);
+  border-radius:4px; flex-shrink:0; transition:all .15s; position:relative;
+}
+.signal-label input:checked ~ .dot { background:var(--sage); border-color:var(--sage); }
+.signal-label input:checked ~ .dot::after {
+  content:''; position:absolute; left:4px; top:1px;
+  width:6px; height:9px;
+  border:2px solid white; border-top:none; border-left:none;
+  transform:rotate(45deg);
+}
+.signal-label.selected { border-color:var(--sage); background:var(--sage-pale); }
+.signal-label .sig-icon { font-size:14px; flex-shrink:0; }
+.conditional-field { display:none; }
+
+/* TILE SELECTS */
+.tile-select { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-bottom:14px; }
+.tile-select.two-col { grid-template-columns:1fr 1fr; }
+.tile-opt {
+  padding:12px 8px; border:1.5px solid var(--border);
+  border-radius:var(--radius); cursor:pointer; text-align:center;
+  transition:all .15s; background:var(--white); min-height:64px;
+  display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:4px;
+  touch-action:manipulation; user-select:none;
+}
+.tile-opt input[type="radio"] { display:none; }
+.tile-opt.selected { border-color:var(--sage); background:var(--sage-pale); }
+.tile-opt .tile-icon { font-size:18px; display:block; }
+.tile-opt .tile-text {
+  font-size:.65rem; font-weight:500;
+  color:var(--ink-muted); text-transform:uppercase; letter-spacing:.3px;
+}
+.tile-opt.selected .tile-text { color:var(--sage); }
+
+/* GCC EXTRA CONDITIONS */
+.gcc-flag {
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:.62rem; font-weight:500; color:var(--gold);
+  background:var(--gold-pale); border:1px solid var(--border-gold);
+  border-radius:10px; padding:2px 7px; margin-left:6px;
+  vertical-align:middle; letter-spacing:.04em;
+}
+
+/* SLIDERS */
+.subjective-slider { margin-bottom:20px; }
+.slider-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.slider-label { font-size:.75rem; font-weight:500; color:var(--ink); text-transform:uppercase; letter-spacing:.4px; }
+.slider-value { font-family:var(--ff-mono); font-size:.9rem; font-weight:500; color:var(--sage); }
+input[type="range"] {
+  width:100%; height:5px; -webkit-appearance:none; appearance:none;
+  background:var(--border); border-radius:3px; outline:none; touch-action:pan-x;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance:none; width:26px; height:26px; border-radius:50%;
+  background:var(--sage); cursor:pointer;
+  border:3px solid white; box-shadow:0 2px 8px rgba(45,106,79,.3);
+}
+input[type="range"]::-moz-range-thumb {
+  width:26px; height:26px; border-radius:50%; background:var(--sage);
+  cursor:pointer; border:3px solid white; box-shadow:0 2px 8px rgba(45,106,79,.3);
+}
+.slider-ticks { display:flex; justify-content:space-between; font-size:.65rem; color:var(--ink-muted); margin-top:4px; }
+
+/* PHASE NAV */
+.phase-nav {
+  display:flex; gap:10px; margin-top:8px;
+  justify-content:space-between; align-items:center;
+}
+.btn-back {
+  padding:13px 18px; border:1.5px solid var(--border);
+  border-radius:var(--radius); background:none; cursor:pointer;
+  font-family:var(--ff-body); font-size:.82rem; font-weight:500;
+  color:var(--ink-muted); transition:all .15s; min-height:48px;
+}
+.btn-back:hover { background:var(--cream); border-color:var(--ink-muted); }
+.btn-next {
+  flex:1; padding:14px 20px;
+  background:var(--sage); color:white; border:none;
+  border-radius:var(--radius); font-family:var(--ff-display);
+  font-size:.95rem; font-weight:400; cursor:pointer;
+  letter-spacing:.02em; transition:all .2s; min-height:48px;
+}
+.btn-next:hover { background:var(--sage-mid); transform:translateY(-1px); }
+.btn-next:active { transform:none; }
+.phase-counter { font-size:.7rem; color:var(--ink-muted); white-space:nowrap; }
+.generate-btn {
+  flex:1; padding:15px 20px;
+  background:linear-gradient(135deg, var(--sage) 0%, #1a4d35 100%);
+  color:white; border:none; border-radius:var(--radius);
+  font-family:var(--ff-display); font-size:1rem; font-weight:400;
+  cursor:pointer; letter-spacing:.02em;
+  transition:all .2s var(--ease); min-height:52px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.generate-btn:hover { transform:translateY(-1px); box-shadow:0 8px 24px rgba(45,106,79,.25); }
+.generate-btn:active { transform:none; }
+
+/* LOADING */
+#loadingOverlay { display:none; text-align:center; padding:48px 20px; }
+.spinner-wrap { margin-bottom:20px; }
+.spinner-leaf {
+  display:inline-block; font-size:44px;
+  animation:breathe 2.5s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,100% { transform:scale(1) rotate(0deg); }
+  50%      { transform:scale(1.15) rotate(5deg); }
+}
+.loading-stage {
+  font-family:var(--ff-mono); font-size:.75rem;
+  color:var(--sage); letter-spacing:.5px; min-height:20px; margin-bottom:12px;
+}
+.loading-bar-wrap { width:220px; height:3px; background:var(--border); border-radius:2px; margin:0 auto 10px; }
+.loading-bar { height:100%; background:linear-gradient(90deg,var(--sage),var(--sage-light)); border-radius:2px; width:0; transition:width .7s var(--ease); }
+.loading-sub { font-size:.72rem; color:var(--ink-muted); }
+.loading-heading {
+  font-family:var(--ff-display); font-size:1.3rem; font-weight:300;
+  color:var(--ink); margin-bottom:6px;
+}
+
+/* DASHBOARD */
+#dashboard { display:none; animation:fadeUp .5s var(--ease); }
+@keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+
+/* COACH BAR */
+.coach-bar {
+  background:linear-gradient(135deg, var(--sage) 0%, #1a4d35 100%);
+  color:white; padding:20px 22px; border-radius:var(--radius-lg);
+  margin-bottom:14px; display:flex; gap:14px; align-items:flex-start;
+}
+.coach-icon { font-size:20px; flex-shrink:0; margin-top:1px; }
+.coach-text { font-size:.82rem; line-height:1.75; color:rgba(255,255,255,.9); font-weight:300; }
+
+/* BADGES */
+.badge-row { display:flex; gap:7px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+.evo-badge {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:5px 12px; border-radius:20px;
+  font-size:.65rem; font-weight:500; letter-spacing:.06em; text-transform:uppercase;
+}
+.evo-badge.baseline  { background:#f3f4f6; color:var(--baseline); border:1px solid #d1d5db; }
+.evo-badge.improving { background:var(--sage-pale); color:var(--improving); border:1px solid rgba(116,198,157,.4); }
+.evo-badge.stable    { background:#dbeafe; color:var(--stable); border:1px solid #bfdbfe; }
+.evo-badge.declining { background:var(--red-pale); color:var(--declining); border:1px solid rgba(185,28,28,.2); }
+.lifecycle-pill {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:5px 12px; border-radius:20px;
+  background:var(--sage-ultra); color:var(--sage);
+  border:1px solid rgba(116,198,157,.3);
+  font-size:.65rem; font-weight:500; letter-spacing:.05em; text-transform:uppercase;
+}
+.lifecycle-pill.recovery { background:var(--red-pale); color:var(--declining); border-color:rgba(185,28,28,.2); }
+.lifecycle-pill.recalib  { background:var(--amber-pale); color:var(--amber); border-color:rgba(180,83,9,.2); }
+.resp-badge {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:5px 12px; border-radius:20px; border:1px solid;
+  font-size:.65rem; font-weight:500; letter-spacing:.05em; text-transform:uppercase;
+}
+.resp-badge.accelerating { background:var(--sage-pale); color:var(--sage); border-color:rgba(116,198,157,.4); }
+.resp-badge.neutral      { background:#e0f2fe; color:#0369a1; border-color:#bae6fd; }
+.resp-badge.slowed       { background:var(--amber-pale); color:var(--amber); border-color:rgba(180,83,9,.2); }
+.resp-badge.stagnating   { background:var(--red-pale); color:var(--declining); border-color:rgba(185,28,28,.2); }
+
+/* STATS */
+.stats-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:12px; }
+.stat-tile {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:var(--radius-lg); padding:18px 14px;
+  text-align:center; position:relative; overflow:hidden;
+}
+.stat-tile::after {
+  content:''; position:absolute; bottom:0; left:0; right:0;
+  height:3px; background:var(--sage);
+}
+.stat-tile.declining::after { background:var(--red); }
+.stat-tile.improving::after { background:var(--sage-light); }
+.stat-tile.stable::after    { background:var(--blue); }
+.stat-label {
+  font-size:.6rem; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--ink-muted); font-weight:500; margin-bottom:8px; display:block;
+}
+.stat-value {
+  font-family:var(--ff-display); font-size:2.2rem; font-weight:300;
+  color:var(--ink); line-height:1;
+}
+.stat-sub { font-size:.68rem; color:var(--ink-muted); margin-top:5px; }
+
+/* META ROW */
+.meta-row { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px; }
+.meta-tile {
+  background:var(--sage-pale); border:1px solid rgba(116,198,157,.3);
+  border-radius:var(--radius); padding:10px; text-align:center;
+}
+.meta-label { font-size:.6rem; letter-spacing:.1em; text-transform:uppercase; color:var(--sage); font-weight:500; margin-bottom:4px; display:block; }
+.meta-value { font-family:var(--ff-mono); font-size:.88rem; font-weight:500; color:var(--ink); }
+
+/* GAP CARD */
+.gap-card {
+  background:var(--gold-ultra); border:1.5px solid var(--border-gold);
+  border-radius:var(--radius-lg); margin-bottom:14px; overflow:hidden;
+}
+.gap-card-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 18px; cursor:pointer; min-height:52px;
+}
+.gap-card-header.has-body { border-bottom:1px solid var(--border-gold); }
+.gap-card-title {
+  display:flex; align-items:center; gap:8px;
+  font-family:var(--ff-display); font-size:.9rem;
+  font-weight:400; color:var(--amber);
+}
+.gap-count-badge {
+  background:var(--gold); color:white;
+  border-radius:20px; padding:2px 9px;
+  font-family:var(--ff-mono); font-size:.62rem; font-weight:500;
+}
+.gap-toggle { font-size:.68rem; color:var(--gold-mid); white-space:nowrap; }
+.gap-card-body { display:none; }
+.gap-card-body.open { display:block; }
+.depth-banner {
+  display:flex; align-items:flex-start; gap:10px;
+  padding:12px 18px; font-size:.78rem; color:var(--amber); line-height:1.6;
+  border-bottom:1px solid var(--border-gold);
+}
+.depth-banner-icon { font-size:14px; flex-shrink:0; margin-top:2px; }
+.test-rec-card { border-top:1px solid var(--border-gold); padding:16px 18px; background:var(--gold-ultra); }
+.test-rec-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:6px; }
+.test-rec-name { font-family:var(--ff-display); font-size:.95rem; font-weight:400; color:var(--ink); }
+.priority-pill {
+  font-family:var(--ff-mono); font-size:.62rem; font-weight:500;
+  padding:3px 9px; border-radius:20px; flex-shrink:0; white-space:nowrap;
+}
+.priority-pill.p1 { background:var(--red-pale); color:var(--red); }
+.priority-pill.p2 { background:var(--amber-pale); color:var(--amber); }
+.priority-pill.p3 { background:var(--sage-ultra); color:var(--sage); }
+.test-rec-biomarkers { font-size:.72rem; color:var(--ink-muted); font-style:italic; margin-bottom:7px; }
+.test-rec-reason { font-size:.78rem; color:var(--ink-soft); line-height:1.65; margin-bottom:10px; }
+.test-rec-meta { display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+.test-meta-tag {
+  background:white; border:1px solid var(--border-gold);
+  border-radius:6px; padding:3px 9px; font-size:.68rem;
+  color:var(--amber); font-family:var(--ff-mono);
+}
+.test-rec-how {
+  font-size:.72rem; color:var(--sage); background:white;
+  border:1px solid rgba(116,198,157,.3); border-radius:var(--radius);
+  padding:10px 12px; margin-top:10px; line-height:1.6;
+}
+
+/* NARRATIVE + CHART */
+.narrative-title {
+  font-size:.65rem; font-weight:500; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--sage); margin-bottom:12px; display:block;
+}
+.narrative-main { font-size:.85rem; line-height:1.8; color:var(--ink); margin-bottom:10px; font-weight:300; }
+.narrative-sub {
+  font-size:.78rem; color:var(--ink-muted); line-height:1.65;
+  border-top:1px solid var(--border); padding-top:10px;
+  display:flex; flex-direction:column; gap:5px;
+}
+.narrative-sub span { display:block; }
+.chart-wrap { background:var(--white); border:1px solid var(--border); border-radius:var(--radius-lg); padding:20px; margin-bottom:14px; }
+.chart-wrap canvas { max-height:280px; }
+.chart-title {
+  font-size:.65rem; font-weight:500; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--ink-muted); margin-bottom:16px; display:block;
+}
+
+/* SUPPLEMENT CARDS */
+.stack-header {
+  font-family:var(--ff-display); font-size:.82rem; font-weight:400;
+  letter-spacing:.05em; text-transform:uppercase; color:var(--sage);
+  padding:10px 0; border-bottom:1px solid var(--border);
+  margin-bottom:16px; display:flex; align-items:center; gap:8px;
+}
+.supp-card {
+  border:1px solid var(--border); border-radius:var(--radius);
+  padding:16px; margin-bottom:9px; position:relative; overflow:hidden;
+  transition:box-shadow .15s;
+}
+.supp-card:hover { box-shadow:0 4px 18px rgba(45,106,79,.08); }
+.supp-card::before {
+  content:''; position:absolute; left:0; top:0; bottom:0;
+  width:3px; background:linear-gradient(to bottom, var(--sage), var(--sage-light));
+}
+.supp-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:7px; }
+.supp-name { font-family:var(--ff-display); font-size:1rem; font-weight:400; color:var(--ink); }
+.supp-dose-tag {
+  background:var(--sage-pale); color:var(--sage);
+  padding:3px 9px; border-radius:6px;
+  font-family:var(--ff-mono); font-size:.65rem; font-weight:500; white-space:nowrap; flex-shrink:0;
+}
+.supp-hero { font-size:.78rem; color:var(--sage); font-style:italic; margin-bottom:7px; display:block; line-height:1.5; }
+.supp-ing { font-size:.72rem; color:var(--ink-muted); margin-bottom:9px; display:block; }
+
+/* PRODUCT CTA — maps supplement to Excell product */
+.product-cta {
+  display:flex; align-items:center; justify-content:space-between;
+  background:var(--cream); border:1px solid var(--border);
+  border-radius:var(--radius); padding:10px 13px; margin-bottom:10px;
+  gap:10px; flex-wrap:wrap;
+}
+.product-cta-info { display:flex; flex-direction:column; gap:2px; }
+.product-cta-name { font-size:.82rem; font-weight:500; color:var(--ink); }
+.product-cta-price { font-family:var(--ff-mono); font-size:.75rem; color:var(--gold); }
+.product-cta-btn {
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:.75rem; font-weight:500; color:var(--white);
+  background:var(--sage); border:none; border-radius:6px;
+  padding:8px 14px; cursor:pointer; text-decoration:none;
+  transition:background .2s; white-space:nowrap; flex-shrink:0;
+}
+.product-cta-btn:hover { background:var(--sage-mid); }
+.product-cta-btn.whatsapp { background:#25D366; }
+.product-cta-btn.whatsapp:hover { background:#1da851; }
+
+details.clinical-details {
+  background:var(--cream); border:1px solid var(--border);
+  border-radius:var(--radius); overflow:hidden;
+}
+details.clinical-details summary {
+  cursor:pointer; padding:10px 13px;
+  font-size:.72rem; font-weight:500; color:var(--sage);
+  letter-spacing:.03px; list-style:none;
+  display:flex; align-items:center; gap:6px;
+  user-select:none; touch-action:manipulation; min-height:44px;
+}
+details.clinical-details summary::-webkit-details-marker { display:none; }
+details.clinical-details summary::before { content:'▶'; font-size:8px; transition:transform .15s; }
+details[open].clinical-details summary::before { transform:rotate(90deg); }
+.clinical-body { padding:12px; display:grid; gap:6px; }
+.clinical-row { font-size:.72rem; color:var(--ink); line-height:1.55; }
+.clinical-row strong { color:var(--ink-muted); }
+.clinical-row.warn { color:var(--red); }
+.empty-stack { padding:14px; text-align:center; font-size:.82rem; color:var(--ink-muted); font-style:italic; }
+
+/* LIFESTYLE */
+.life-card {
+  background:var(--gold-ultra); border:1px solid var(--border-gold);
+  border-radius:var(--radius); padding:14px 16px; margin-bottom:9px;
+}
+.life-cat {
+  font-family:var(--ff-mono); font-size:.62rem; font-weight:500;
+  color:var(--gold); text-transform:uppercase; letter-spacing:.1em; display:block; margin-bottom:5px;
+}
+.life-title { font-family:var(--ff-display); font-size:.95rem; font-weight:400; color:var(--ink); margin-bottom:5px; }
+.life-text { font-size:.78rem; color:var(--ink-muted); line-height:1.65; }
+
+/* TELECONSULT TRIGGER */
+.consult-trigger {
+  background:linear-gradient(135deg, #fff8f0 0%, var(--gold-pale) 100%);
+  border:1.5px solid var(--border-gold); border-radius:var(--radius-lg);
+  padding:20px 22px; margin-bottom:14px;
+  display:flex; align-items:flex-start; gap:16px; flex-wrap:wrap;
+}
+.consult-trigger-icon { font-size:28px; flex-shrink:0; }
+.consult-trigger-body { flex:1; min-width:200px; }
+.consult-trigger-title { font-family:var(--ff-display); font-size:1.05rem; font-weight:400; color:var(--ink); margin-bottom:4px; }
+.consult-trigger-sub { font-size:.78rem; color:var(--ink-muted); line-height:1.6; margin-bottom:12px; }
+.consult-trigger-btns { display:flex; gap:8px; flex-wrap:wrap; }
+.btn-consult {
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:.78rem; font-weight:500; color:white;
+  background:var(--gold); border:none; border-radius:var(--radius);
+  padding:10px 16px; cursor:pointer; text-decoration:none; transition:background .2s;
+}
+.btn-consult:hover { background:var(--gold-mid); }
+.btn-consult-wa { background:#25D366; }
+.btn-consult-wa:hover { background:#1da851; }
+
+/* LOYALTY PROMPT */
+.loyalty-prompt {
+  background:var(--sage-ultra); border:1px solid rgba(116,198,157,.3);
+  border-radius:var(--radius-lg); padding:18px 20px; margin-bottom:14px;
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+}
+.loyalty-prompt-icon { font-size:28px; flex-shrink:0; }
+.loyalty-prompt-body { flex:1; min-width:200px; }
+.loyalty-prompt-title { font-family:var(--ff-display); font-size:1rem; font-weight:400; color:var(--ink); margin-bottom:3px; }
+.loyalty-prompt-sub { font-size:.75rem; color:var(--ink-muted); line-height:1.55; }
+.btn-loyalty {
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:.78rem; font-weight:500; color:white;
+  background:var(--sage); border:none; border-radius:var(--radius);
+  padding:10px 16px; cursor:pointer; text-decoration:none; transition:background .2s;
+  white-space:nowrap; flex-shrink:0;
+}
+.btn-loyalty:hover { background:var(--sage-mid); }
+
+.reset-btn {
+  width:100%; padding:14px; background:none;
+  border:1px solid var(--border); border-radius:var(--radius);
+  color:var(--ink-muted); font-size:.82rem; cursor:pointer;
+  margin-top:6px; transition:all .15s; font-family:var(--ff-body);
+  min-height:48px;
+}
+.reset-btn:hover { background:var(--cream); border-color:var(--ink-muted); }
+
+/* CHECK-IN */
+#checkinTab { display:none; }
+.preview-card {
+  background:linear-gradient(135deg, var(--sage) 0%, #1a4d35 100%);
+  border-radius:var(--radius-lg); padding:20px 22px; margin-bottom:22px;
+}
+.preview-title {
+  font-size:.65rem; font-weight:500; letter-spacing:.1em;
+  text-transform:uppercase; color:rgba(255,255,255,.55); margin-bottom:14px; display:block;
+}
+.preview-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+.preview-tile { text-align:center; }
+.preview-tile-label { font-size:.6rem; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.5); margin-bottom:5px; }
+.preview-tile-val { font-family:var(--ff-mono); font-size:1.1rem; font-weight:500; color:white; }
+.preview-tile-sub { font-size:.6rem; color:rgba(255,255,255,.5); margin-top:3px; }
+.preview-stmt { font-size:.78rem; color:rgba(255,255,255,.75); line-height:1.65; border-top:1px solid rgba(255,255,255,.12); padding-top:12px; }
+.ci-user-note {
+  background:var(--sage-pale); border:1px solid rgba(116,198,157,.4);
+  border-radius:var(--radius); padding:11px 14px;
+  font-size:.78rem; color:var(--sage); margin-bottom:16px; line-height:1.55;
+}
+.ci-result { margin-top:14px; }
+
+/* SPINNER */
+.btn-spinner {
+  display:inline-block; width:16px; height:16px;
+  border:2px solid rgba(255,255,255,.35); border-top-color:white;
+  border-radius:50%; animation:spin .7s linear infinite;
+  vertical-align:middle; margin-right:7px;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* ERROR PANEL */
+.error-panel {
+  background:var(--red-pale); border:1.5px solid rgba(185,28,28,.2);
+  border-radius:var(--radius-lg); padding:22px 20px; margin-bottom:14px;
+}
+.error-panel-title { font-family:var(--ff-display); font-size:1rem; font-weight:400; color:var(--red); margin-bottom:10px; }
+.error-panel ol { font-size:.78rem; color:var(--ink); line-height:2; padding-left:18px; margin-bottom:14px; }
+.error-url { background:var(--cream); border:1px solid var(--border); border-radius:var(--radius); padding:9px 12px; font-family:var(--ff-mono); font-size:.65rem; color:var(--ink-muted); word-break:break-all; margin-bottom:14px; }
+
+/* RTL */
+[dir="rtl"] { font-family:'DM Sans','Segoe UI',Tahoma,sans-serif; }
+[dir="rtl"] .auth-eyebrow::before { margin-right:0; margin-left:0; }
+[dir="rtl"] .supp-card::before { left:auto; right:0; }
+
+/* RESPONSIVE */
+@media (max-width:640px) {
+  .meta-row { grid-template-columns:1fr 1fr; }
+  .preview-grid { grid-template-columns:1fr; gap:6px; }
+  .preview-tile { display:flex; align-items:center; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(255,255,255,.08); }
+  .preview-tile:last-child { border-bottom:none; }
+  .preview-tile-label,.preview-tile-sub { margin:0; }
+}
+@media (max-width:520px) {
+  body { padding:0 0 60px; }
+  .card { padding:20px 16px; }
+  .stats-row { grid-template-columns:1fr 1fr; }
+  .stats-row .stat-tile:last-child { grid-column:span 2; }
+  .signal-grid { grid-template-columns:1fr; }
+  .field-row.two-col { grid-template-columns:1fr; }
+  .radio-group { flex-direction:column; }
+  .radio-opt { min-width:100%; flex-direction:row; justify-content:flex-start; gap:12px; min-height:48px; }
+  .tile-select { grid-template-columns:1fr 1fr; }
+  .phase-step .step-label { display:none; }
+  .phase-heading { font-size:1.35rem; }
+  .btn-back { padding:13px 12px; font-size:.75rem; }
+  .btn-next { font-size:.88rem; }
+  .supp-top { flex-wrap:wrap; }
+}
+@media (max-width:400px) {
+  .tab-btn { font-size:.75rem; padding:9px 6px; }
+  .stat-value { font-size:1.8rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ──────────────────────────────────────────────── -->
+<header class="site-header" style="padding:20px;">
+  <a href="https://www.excellnutrients.com" class="header-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 3C10 3 6 6 6 10.5C6 13.5 7.8 16 10 16C12.2 16 14 13.5 14 10.5C14 6 10 3 10 3Z" fill="white" opacity=".9"/>
+        <path d="M10 7V16M8 10.5C8 10.5 9 9 10 9" stroke="rgba(45,106,79,0.6)" stroke-width="1" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <span class="logo-text">Excell<span>.</span></span>
+  </a>
+  <div class="header-right">
+    <a href="https://www.excellnutrients.com" class="back-link">← Main Site</a>
+    <button class="lang-btn" id="langToggle" onclick="toggleLang()">عربي</button>
+    <span class="session-indicator" id="sessionIndicator">Session Active</span>
+    <span class="engine-badge" id="engineBadge">TWIN ENGINE v31</span>
+    <button class="logout-btn" id="logoutBtn" onclick="handleLogout()">Sign Out</button>
+  </div>
+</header>
+
+<!-- ══ LOGIN ════════════════════════════════════════════════ -->
+<div id="loginScreen" class="container" style="max-width:460px;">
+  <div class="card">
+    <div class="auth-eyebrow" data-en="Digital Twin Protocol" data-ar="بروتوكول التوأم الرقمي">Digital Twin Protocol</div>
+    <h1 class="auth-heading" data-en="Welcome <em>back.</em>" data-ar="مرحباً <em>بعودتك.</em>">Welcome <em>back.</em></h1>
+    <p class="auth-sub" data-en="Sign in with your email and PIN to access your personalised Excell protocol." data-ar="سجّل دخولك بالبريد الإلكتروني ورمز PIN للوصول إلى بروتوكولك الشخصي.">Sign in with your email and PIN to access your personalised Excell protocol.</p>
+    <div class="field-group">
+      <label for="login_email" data-en="Email Address" data-ar="البريد الإلكتروني">Email Address</label>
+      <input type="email" id="login_email" placeholder="your@email.com" autocomplete="email" autocapitalize="none" spellcheck="false">
+    </div>
+    <div class="field-group">
+      <label for="login_pin" data-en="PIN" data-ar="رمز PIN">PIN</label>
+      <input type="password" id="login_pin" placeholder="Your PIN" inputmode="numeric" maxlength="20" autocomplete="current-password">
+      <span class="field-hint" data-en="Your PIN was set when you created your Excell account." data-ar="تم تعيين رمز PIN عند إنشاء حسابك.">Your PIN was set when you created your Excell account.</span>
+    </div>
+    <button class="btn-primary" id="loginBtn" onclick="handleLogin()">
+      <span data-en="Sign In →" data-ar="تسجيل الدخول →">Sign In →</span>
+    </button>
+    <div class="auth-error" id="loginError"></div>
+    <div class="auth-note" data-en="🔒 Session expires automatically after 30 minutes. No credentials stored." data-ar="🔒 تنتهي الجلسة تلقائياً بعد 30 دقيقة. لا يتم تخزين أي بيانات.">🔒 Session expires automatically after 30 minutes. No credentials stored.</div>
+    <p class="auth-switch" data-en="New member? <a onclick='showRegisterScreen()'>Create free account →</a>" data-ar="عضو جديد؟ <a onclick='showRegisterScreen()'>إنشاء حساب مجاني →</a>">New member? <a onclick="showRegisterScreen()">Create free account →</a></p>
+  </div>
+</div>
+
+<!-- ══ REGISTER ══════════════════════════════════════════════ -->
+<div id="registerScreen" class="container" style="max-width:480px;display:none;">
+  <div class="card">
+    <div class="auth-eyebrow">Your Digital Twin</div>
+    <h1 class="auth-heading">Create your <em>account.</em></h1>
+    <p class="auth-sub">Set up your Excell Digital Twin account in 3 steps. Your personalised protocol awaits.</p>
+    <div class="reg-steps">
+      <div class="reg-step active" id="rstep_1"><div class="step-dot"><span>1</span></div><div class="reg-step-label">Identity</div></div>
+      <div class="reg-step" id="rstep_2"><div class="step-dot"><span>2</span></div><div class="reg-step-label">Security</div></div>
+      <div class="reg-step" id="rstep_3"><div class="step-dot"><span>3</span></div><div class="reg-step-label">Confirm</div></div>
+    </div>
+    <div class="reg-panel active" id="rpanel_1">
+      <div class="field-group">
+        <label for="r_email">Email Address</label>
+        <input type="email" id="r_email" placeholder="your@email.com" autocomplete="email" autocapitalize="none" spellcheck="false">
+        <span class="field-hint">Used to sign in. Never shared or used for marketing.</span>
+      </div>
+      <div class="field-group">
+        <label for="r_name">Full Name <span style="font-weight:300;text-transform:none;letter-spacing:0;font-size:.75rem;">(optional)</span></label>
+        <input type="text" id="r_name" placeholder="Your name" autocomplete="name">
+        <span class="field-hint">Personalises your Twin coach messages.</span>
+      </div>
+      <div class="reg-nav"><span class="reg-nav-counter">Step 1 of 3</span><button class="btn-next" style="max-width:180px;" onclick="goRegStep(2)">Continue →</button></div>
+    </div>
+    <div class="reg-panel" id="rpanel_2">
+      <div class="field-group">
+        <label for="r_pin">Your PIN</label>
+        <input type="password" id="r_pin" placeholder="Minimum 6 characters" inputmode="numeric" maxlength="20" autocomplete="new-password" oninput="checkPinStrength()">
+        <div class="pin-strength-bar"><div class="pin-strength-fill" id="pinStrengthFill"></div></div>
+        <span class="pin-strength-text" id="pinStrengthText"></span>
+      </div>
+      <div class="field-group">
+        <label for="r_pin_confirm">Confirm PIN</label>
+        <input type="password" id="r_pin_confirm" placeholder="Re-enter your PIN" inputmode="numeric" maxlength="20" autocomplete="new-password" oninput="checkPinMatch()">
+        <div class="pin-match-msg" id="pinMatchMsg"></div>
+      </div>
+      <div class="reg-nav"><button class="btn-outline" onclick="goRegStep(1)">← Back</button><span class="reg-nav-counter">Step 2 of 3</span><button class="btn-next" style="max-width:180px;" onclick="goRegStep(3)">Continue →</button></div>
+    </div>
+    <div class="reg-panel" id="rpanel_3">
+      <div class="reg-confirm-box">
+        <div class="reg-confirm-row"><span class="reg-confirm-key">Email</span><span class="reg-confirm-val" id="confirm_email">—</span></div>
+        <div class="reg-confirm-row"><span class="reg-confirm-key">Name</span><span class="reg-confirm-val" id="confirm_name" style="font-family:var(--ff-body);font-size:.82rem;">—</span></div>
+        <div class="reg-confirm-row"><span class="reg-confirm-key">PIN</span><span class="reg-confirm-val">●●●●●●</span></div>
+      </div>
+      <div class="auth-error" id="regError"></div>
+      <div class="reg-nav"><button class="btn-outline" onclick="goRegStep(2)">← Back</button><span class="reg-nav-counter">Step 3 of 3</span><button class="btn-next" id="createBtn" style="max-width:180px;" onclick="submitRegistration()">Create Account</button></div>
+    </div>
+    <div class="auth-note">🔒 Your PIN is stored securely. We never store passwords or share your data.</div>
+  </div>
+  <p class="auth-switch">Already have an account? <a onclick="showLoginScreen()">Sign in →</a></p>
+</div>
+
+<!-- ══ REGISTER SUCCESS ═══════════════════════════════════════ -->
+<div id="regSuccessScreen" class="container" style="max-width:460px;display:none;">
+  <div class="card">
+    <span class="success-emoji">🌿</span>
+    <h2 class="auth-heading" style="text-align:center;">Account <em>created.</em></h2>
+    <p class="auth-sub" style="text-align:center;">Your Excell Digital Twin account is ready. Sign in now to begin your first assessment.</p>
+    <div class="pin-reveal">
+      <div class="pin-reveal-label">Your Login PIN</div>
+      <div class="pin-reveal-value" id="success_pin_display">——————</div>
+      <div class="field-hint">Save this PIN somewhere safe — you need it every time you sign in.</div>
+    </div>
+    <div class="pin-save-warning">⚠️ <strong>Important:</strong> This is the only time your PIN is shown in full. Save it before continuing.</div>
+    <button class="btn-primary" onclick="afterRegSuccess()">Sign In to Your Twin →</button>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══════════════════════════════════════════════ -->
+<div class="container" id="mainApp" style="display:none;">
+  <div class="session-warning" id="sessionWarning">
+    ⏱ Your session expires in 5 minutes.
+    <a href="#" onclick="handleLogout();return false;">Sign out now</a>.
+  </div>
+  <div class="tab-bar" id="tabBar">
+    <button class="tab-btn active" id="tab_assess" onclick="switchTab('assess')">
+      <span class="tab-icon">🧬</span>
+      <span data-en="Full Assessment" data-ar="التقييم الكامل">Full Assessment</span>
+    </button>
+    <button class="tab-btn" id="tab_checkin" onclick="switchTab('checkin')">
+      <span class="tab-icon">🔄</span>
+      <span data-en="Daily Check-in" data-ar="متابعة يومية">Daily Check-in</span>
+    </button>
+  </div>
+
+  <!-- ASSESSMENT TAB -->
+  <div id="assessTab">
+    <div class="card" id="formCard">
+      <div class="phase-stepper" id="phaseStepper">
+        <div class="phase-step active" id="pstep_1"><div class="step-dot"><span>1</span></div><div class="step-label" data-en="Biometrics" data-ar="القياسات">Biometrics</div></div>
+        <div class="phase-step" id="pstep_2"><div class="step-dot"><span>2</span></div><div class="step-label" data-en="Conditions" data-ar="الحالات">Conditions</div></div>
+        <div class="phase-step" id="pstep_3"><div class="step-dot"><span>3</span></div><div class="step-label" data-en="Lifestyle" data-ar="نمط الحياة">Lifestyle</div></div>
+        <div class="phase-step" id="pstep_4"><div class="step-dot"><span>4</span></div><div class="step-label" data-en="Signals" data-ar="الإشارات">Signals</div></div>
+      </div>
+
+      <!-- PHASE 1 — BIOMETRICS -->
+      <div class="phase-panel active" id="phase1">
+        <h2 class="phase-heading">Identity &amp; <em>Biometrics</em></h2>
+        <p class="phase-sub">Core clinical parameters for your Twin initialisation and dose tier calculation.</p>
+        <div class="field-row">
+          <div><label class="field-label">Full name (optional)</label><input type="text" id="a_name" placeholder="Your name" autocomplete="name"></div>
+        </div>
+        <div class="field-row two-col">
+          <div><label class="field-label">Age</label><input type="number" id="a_age" placeholder="35" value="35" min="18" max="100" inputmode="numeric"></div>
+          <div>
+            <label class="field-label">Biological sex</label>
+            <div class="radio-group" id="sex_group" style="margin-bottom:0;">
+              <label class="radio-opt" onclick="markSelected(this,'sex_group')"><input type="radio" name="sex" value="Female"><span class="radio-icon">♀</span><span class="radio-text">Female</span></label>
+              <label class="radio-opt selected" onclick="markSelected(this,'sex_group')"><input type="radio" name="sex" value="Male" checked><span class="radio-icon">♂</span><span class="radio-text">Male</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="field-row two-col">
+          <div>
+            <label class="field-label">Weight (kg)</label>
+            <input type="number" id="a_weight" placeholder="75" min="30" max="250" inputmode="decimal">
+            <span class="field-hint">Used for dose tier calculation</span>
+          </div>
+          <div>
+            <label class="field-label">Height (cm)</label>
+            <input type="number" id="a_height" placeholder="170" min="100" max="250" inputmode="decimal">
+            <span class="field-hint">Used for BMI context</span>
+          </div>
+        </div>
+        <div class="field-row" style="margin-bottom:22px;">
+          <div>
+            <label class="field-label">Smoking status</label>
+            <div class="radio-group" id="smoking_group">
+              <label class="radio-opt selected" onclick="markSelected(this,'smoking_group')"><input type="radio" name="smoking" value="Never" checked><span class="radio-icon">🚭</span><span class="radio-text">Never</span></label>
+              <label class="radio-opt" onclick="markSelected(this,'smoking_group')"><input type="radio" name="smoking" value="Former"><span class="radio-icon">🕐</span><span class="radio-text">Former</span></label>
+              <label class="radio-opt" onclick="markSelected(this,'smoking_group')"><input type="radio" name="smoking" value="Current"><span class="radio-icon">⚠️</span><span class="radio-text">Current</span></label>
+            </div>
+            <span class="field-hint">Activates safety veto logic for certain compounds</span>
+          </div>
+        </div>
+        <div class="phase-nav">
+          <span class="phase-counter">Step 1 of 4</span>
+          <button class="btn-next" onclick="goPhase(2)">Continue → Conditions</button>
+        </div>
+      </div>
+
+      <!-- PHASE 2 — CONDITIONS (+ GCC conditions) -->
+      <div class="phase-panel" id="phase2">
+        <h2 class="phase-heading">Clinical <em>Signals</em></h2>
+        <p class="phase-sub">Select all conditions that apply. Each activates a specific domain scoring pathway.</p>
+
+        <span class="signals-label">Metabolic &amp; Cardiovascular</span>
+        <div class="signal-grid">
+          <label class="signal-label" onclick="markCheckSelected(this)"><input type="checkbox" id="sym_diabetes" value="Diabetes Type 2"><span class="dot"></span><span class="sig-icon">🩸</span><span>High Blood Sugar / T2D</span></label>
+          <label class="signal-label" onclick="markCheckSelected(this)"><input type="checkbox" id="sym_bp" value="Hypertension"><span class="dot"></span><span class="sig-icon">❤️</span><span>High Blood Pressure</span></label>
+          <label class="signal-label" onclick="markCheckSelected(this)"><input type="checkbox" id="sym_chol" value="High Cholesterol"><span class="dot"></span><span class="sig-icon">🧪</span><span>High Cholesterol</span></label>
+          <label class="signal-label" onclick="markCheckSelected(this)"><input type="checkbox" id="sym_obesity" value="Obesity / Weight Management"><span class="dot"></span><span class="sig-icon">⚖️</span><span>Obesity / Weight Mgmt</span></label>
+        </div>
+
+        <span class="signals-label">Neurological &amp; Cognitive</span>
+        <div class="signal-grid">
+          <label class="signal-label" onclick="markCheckSelected(this)"><input type="checkbox" id="sym_brain" value="Brain Fog"><span class="dot"></span><span class="sig-icon">🧠</span><span>Brain Fog / Focus</span></label>
+          <label class="signal-label" onclick="markCheckSelected(this)"><input type="checkbox" id="sym_anxiety" value="Anxiety / Chronic Stress"><span class="dot"></span><span class="sig-icon">😟</span><span>Anxiety / Chronic Stress</span></label>
+        </div>
+
+        <span class="signals-label">Musculoskeletal &amp; Digestive</span>
+        <div class="signal-grid">
+          <label class="signal-label" onclick="markCheckSelected(this)"><input type="checkbox" id="sym_joints" value="Joint Pain / Arthritis"><span class="dot"></span><span class="sig-icon">🦴</span><span>Joint Pain / Arthritis</span></label>
+          <label class="signal-label" onclick="markCheckSelected(this)"><input type="checkbox" id="sym_gut" value="IBS / Digestive Issues"><span class="dot"></span><span class="sig-icon">🌿</span><span>IBS / Digestive Issues</span></label>
+        </div>
+
+        <span class="signals-label">Hormonal</span>
+        <div class="signal-grid">
+          <label class="signal-label" onclick="markCheckSelected(this)"><input type="checkbox" id="sym_hormone" value="Hormonal Imbalance / Low Libido"><span class="dot"></span><span class="sig-icon">⚡</span><span>Hormonal / Low Libido</span></label>
+          <label class="signal-label conditional-field" id="field_menopause" onclick="markCheckSelected(this)"><input type="checkbox" id="sym_menopause" value="Menopause"><span class="dot"></span><span class="sig-icon">🌸</span><span>Menopause / Perimenopause</span></label>
+        </div>
+
+        <!-- GCC-SPECIFIC CONDITIONS -->
+        <span class="signals-label">GCC &amp; Regional <span class="gcc-flag">GCC</span></span>
+        <div class="signal-grid">
+          <label class="signal-label" onclick="markCheckSelected(this)"><input type="checkbox" id="sym_vitd" value="Vitamin D Deficiency"><span class="dot"></span><span class="sig-icon">☀️</span><span>Vitamin D Deficiency</span></label>
+          <label class="signal-label" onclick="markCheckSelected(this)"><input type="checkbox" id="sym_heat" value="Heat Fatigue / Dehydration"><span class="dot"></span><span class="sig-icon">🌡️</span><span>Heat Fatigue / Dehydration</span></label>
+          <label class="signal-label" onclick="markCheckSelected(this)"><input type="checkbox" id="sym_ramadan" value="Ramadan Fasting Protocol"><span class="dot"></span><span class="sig-icon">🌙</span><span>Ramadan Fasting</span></label>
+          <label class="signal-label" onclick="markCheckSelected(this)"><input type="checkbox" id="sym_workstress" value="High-Demand Work Stress"><span class="dot"></span><span class="sig-icon">💼</span><span>High-Demand Work Stress</span></label>
+        </div>
+
+        <div class="phase-nav">
+          <button class="btn-back" onclick="goPhase(1)">← Back</button>
+          <span class="phase-counter">Step 2 of 4</span>
+          <button class="btn-next" onclick="goPhase(3)">Continue → Lifestyle</button>
+        </div>
+      </div>
+
+      <!-- PHASE 3 — LIFESTYLE -->
+      <div class="phase-panel" id="phase3">
+        <h2 class="phase-heading">Lifestyle <em>Context</em></h2>
+        <p class="phase-sub">Environmental inputs that modulate your domain load calculations.</p>
+        <label class="field-label" style="margin-bottom:10px;">Diet pattern</label>
+        <div class="tile-select" id="diet_group" style="margin-bottom:20px;">
+          <label class="tile-opt selected" onclick="markSelected(this,'diet_group')"><input type="radio" name="diet" value="Balanced" checked><span class="tile-icon">🥗</span><span class="tile-text">Balanced</span></label>
+          <label class="tile-opt" onclick="markSelected(this,'diet_group')"><input type="radio" name="diet" value="High carb"><span class="tile-icon">🍞</span><span class="tile-text">High Carb</span></label>
+          <label class="tile-opt" onclick="markSelected(this,'diet_group')"><input type="radio" name="diet" value="High fat / Keto"><span class="tile-icon">🥑</span><span class="tile-text">High Fat</span></label>
+          <label class="tile-opt" onclick="markSelected(this,'diet_group')"><input type="radio" name="diet" value="Low calorie / Restricted"><span class="tile-icon">📉</span><span class="tile-text">Low Cal</span></label>
+        </div>
+        <label class="field-label" style="margin-bottom:10px;">Exercise frequency</label>
+        <div class="tile-select" id="exercise_group" style="margin-bottom:20px;">
+          <label class="tile-opt" onclick="markSelected(this,'exercise_group')"><input type="radio" name="exercise" value="None"><span class="tile-icon">🛋️</span><span class="tile-text">None</span></label>
+          <label class="tile-opt selected" onclick="markSelected(this,'exercise_group')"><input type="radio" name="exercise" value="1–2x / week" checked><span class="tile-icon">🚶</span><span class="tile-text">1–2x / wk</span></label>
+          <label class="tile-opt" onclick="markSelected(this,'exercise_group')"><input type="radio" name="exercise" value="3–5x / week"><span class="tile-icon">🏃</span><span class="tile-text">3–5x / wk</span></label>
+          <label class="tile-opt" onclick="markSelected(this,'exercise_group')"><input type="radio" name="exercise" value="Daily / Athletic"><span class="tile-icon">🏋️</span><span class="tile-text">Daily</span></label>
+        </div>
+        <div class="field-row two-col">
+          <div>
+            <label class="field-label" style="margin-bottom:10px;">Avg. nightly sleep</label>
+            <div class="tile-select two-col" id="sleep_group" style="margin-bottom:0;">
+              <label class="tile-opt" onclick="markSelected(this,'sleep_group')"><input type="radio" name="sleep_hrs" value="Under 5h"><span class="tile-icon">😴</span><span class="tile-text">&lt; 5h</span></label>
+              <label class="tile-opt" onclick="markSelected(this,'sleep_group')"><input type="radio" name="sleep_hrs" value="5–6h"><span class="tile-icon">😑</span><span class="tile-text">5–6h</span></label>
+              <label class="tile-opt selected" onclick="markSelected(this,'sleep_group')"><input type="radio" name="sleep_hrs" value="7–8h" checked><span class="tile-icon">😌</span><span class="tile-text">7–8h</span></label>
+              <label class="tile-opt" onclick="markSelected(this,'sleep_group')"><input type="radio" name="sleep_hrs" value="8h+"><span class="tile-icon">😴</span><span class="tile-text">8h+</span></label>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" style="margin-bottom:10px;">Alcohol consumption</label>
+            <div class="tile-select two-col" id="alcohol_group" style="margin-bottom:0;">
+              <label class="tile-opt selected" onclick="markSelected(this,'alcohol_group')"><input type="radio" name="alcohol" value="None" checked><span class="tile-icon">🚱</span><span class="tile-text">None</span></label>
+              <label class="tile-opt" onclick="markSelected(this,'alcohol_group')"><input type="radio" name="alcohol" value="Occasional (1–2 / wk)"><span class="tile-icon">🍷</span><span class="tile-text">Occasional</span></label>
+              <label class="tile-opt" onclick="markSelected(this,'alcohol_group')"><input type="radio" name="alcohol" value="Regular (3–5 / wk)"><span class="tile-icon">🍺</span><span class="tile-text">Regular</span></label>
+              <label class="tile-opt" onclick="markSelected(this,'alcohol_group')"><input type="radio" name="alcohol" value="Daily"><span class="tile-icon">⚠️</span><span class="tile-text">Daily</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="phase-nav" style="margin-top:20px;">
+          <button class="btn-back" onclick="goPhase(2)">← Back</button>
+          <span class="phase-counter">Step 3 of 4</span>
+          <button class="btn-next" onclick="goPhase(4)">Continue → Signals</button>
+        </div>
+      </div>
+
+      <!-- PHASE 4 — SUBJECTIVE SIGNALS -->
+      <div class="phase-panel" id="phase4">
+        <h2 class="phase-heading">Subjective <em>Signals</em></h2>
+        <p class="phase-sub">How have you felt over the past 2 weeks? These calibrate your cognitive and hormonal baseline.</p>
+        <div class="subjective-slider">
+          <div class="slider-header"><span class="slider-label">⚡ Daily Energy</span><span class="slider-value" id="lbl_energy_a">6 / 10</span></div>
+          <input type="range" id="a_energy" min="1" max="10" value="6" oninput="updateSliderLabels()">
+          <div class="slider-ticks"><span>1 Low</span><span>5 Avg</span><span>10 High</span></div>
+        </div>
+        <div class="subjective-slider">
+          <div class="slider-header"><span class="slider-label">🌙 Sleep Quality</span><span class="slider-value" id="lbl_sleep_a">6 / 10</span></div>
+          <input type="range" id="a_sleep_q" min="1" max="10" value="6" oninput="updateSliderLabels()">
+          <div class="slider-ticks"><span>1 Poor</span><span>5 Avg</span><span>10 Excellent</span></div>
+        </div>
+        <div class="subjective-slider">
+          <div class="slider-header"><span class="slider-label">😮‍💨 Stress Level</span><span class="slider-value" id="lbl_stress_a">5 / 10</span></div>
+          <input type="range" id="a_stress" min="1" max="10" value="5" oninput="updateSliderLabels()">
+          <div class="slider-ticks"><span>1 Calm</span><span>5 Moderate</span><span>10 High</span></div>
+        </div>
+        <div class="card-sage" style="padding:14px 16px;margin:18px 0 6px;border-radius:var(--radius);">
+          <p style="font-size:.78rem;color:var(--sage);line-height:1.65;">
+            <strong>✓ Ready to generate.</strong> Your 4-phase intake is complete. The engine will apply biometric tier weighting, safety vetoes, domain scoring, and behaviour calibration to your Excell protocol.
+          </p>
+        </div>
+        <div class="phase-nav" style="margin-top:14px;">
+          <button class="btn-back" onclick="goPhase(3)">← Back</button>
+          <span class="phase-counter">Step 4 of 4</span>
+          <button class="generate-btn" id="generateBtn" onclick="runAssessment()">🧬 Generate My Protocol</button>
+        </div>
+      </div>
+    </div><!-- /formCard -->
+
+    <!-- LOADING -->
+    <div id="loadingOverlay" class="card" style="text-align:center;padding:48px 20px;display:none;">
+      <div class="spinner-wrap"><div class="spinner-leaf">🌿</div></div>
+      <p class="loading-heading">Building your <em style="font-style:italic;color:var(--sage)">Digital Twin…</em></p>
+      <p class="loading-sub" style="margin-bottom:14px;">Running 500+ weighted variables across 9 health domains</p>
+      <div class="loading-stage" id="loadingStage">Initialising engine…</div>
+      <div class="loading-bar-wrap"><div class="loading-bar" id="loadingBar"></div></div>
+      <p class="loading-sub" style="margin-top:8px;">Excell Twin Engine · Session Authenticated</p>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard">
+      <div class="coach-bar"><div class="coach-icon">🤖</div><div class="coach-text" id="disp_coach">—</div></div>
+      <div class="badge-row" id="badge_row"></div>
+      <div class="stats-row">
+        <div class="stat-tile" id="tile_score"><span class="stat-label">Functional Score</span><div class="stat-value" id="disp_score">—</div><div class="stat-sub">/100</div></div>
+        <div class="stat-tile" id="tile_bioage"><span class="stat-label">Biological Age</span><div class="stat-value" id="disp_bioage">—</div><div class="stat-sub">years</div></div>
+        <div class="stat-tile" id="tile_momentum"><span class="stat-label">Momentum</span><div class="stat-value" id="disp_momentum">—</div><div class="stat-sub" id="disp_momentum_sub">vs last cycle</div></div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-tile"><span class="meta-label">Cycle</span><div class="meta-value" id="disp_cycle">—</div></div>
+        <div class="meta-tile"><span class="meta-label">90d Proj.</span><div class="meta-value" id="disp_proj">—</div></div>
+        <div class="meta-tile"><span class="meta-label">Multiplier</span><div class="meta-value" id="disp_mult">—</div></div>
+        <div class="meta-tile"><span class="meta-label">Responsiveness</span><div class="meta-value" id="disp_resp">—</div></div>
+      </div>
+
+      <!-- GAP CARD -->
+      <div class="gap-card" id="gapCard" style="display:none;">
+        <div class="gap-card-header" id="gapCardHeader" onclick="toggleGapCard()">
+          <div class="gap-card-title">🧪 Complete Your Health Profile <span class="gap-count-badge" id="gapCountBadge">— tests</span></div>
+          <span class="gap-toggle" id="gapToggleIcon">▼ Show</span>
+        </div>
+        <div class="gap-card-body" id="gapCardBody">
+          <div class="depth-banner"><span class="depth-banner-icon">📊</span><span id="depthMessage"><strong>Your protocol is running at partial depth.</strong></span></div>
+          <div id="testRecList"></div>
+        </div>
+      </div>
+
+      <!-- CONSULT TRIGGER (shown when score < 60) -->
+      <div class="consult-trigger" id="consultTrigger" style="display:none;">
+        <div class="consult-trigger-icon">👨‍⚕️</div>
+        <div class="consult-trigger-body">
+          <div class="consult-trigger-title">One or more of your domain scores suggests you'd benefit from expert guidance</div>
+          <div class="consult-trigger-sub">Book a free consultation with our clinical team — included with any Excell protocol kit purchase. Available via video call or WhatsApp.</div>
+          <div class="consult-trigger-btns">
+            <a href="https://www.excellnutrients.com/#consult" class="btn-consult">📅 Book Consultation</a>
+            <a href="https://wa.me/971509172876?text=Hi%2C%20I%20just%20completed%20my%20Digital%20Twin%20assessment%20and%20would%20like%20to%20book%20a%20free%20consultation." class="btn-consult btn-consult-wa" target="_blank">💬 WhatsApp Us</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- NARRATIVE -->
+      <div class="card card-sage">
+        <span class="narrative-title">🧬 Twin Evolution Summary</span>
+        <div class="narrative-main" id="narr_main">—</div>
+        <div class="narrative-sub" id="narr_sub"></div>
+      </div>
+
+      <!-- RADAR CHART -->
+      <div class="chart-wrap">
+        <span class="chart-title">6-Domain Load Map</span>
+        <canvas id="twinRadar"></canvas>
+      </div>
+
+      <!-- AM / PM STACKS -->
+      <div class="card"><div class="stack-header">☀️ Morning Stack (AM)</div><div id="am_list"></div></div>
+      <div class="card"><div class="stack-header">🌙 Evening Stack (PM)</div><div id="pm_list"></div></div>
+
+      <!-- LIFESTYLE -->
+      <div class="card"><div class="stack-header">🥗 Lifestyle Engine</div><div id="life_list"></div></div>
+
+      <!-- LOYALTY PROMPT -->
+      <div class="loyalty-prompt">
+        <div class="loyalty-prompt-icon">⭐</div>
+        <div class="loyalty-prompt-body">
+          <div class="loyalty-prompt-title">You've earned 50 Excell Circle points</div>
+          <div class="loyalty-prompt-sub">Assessment completions earn points toward your Vitality → Resilience → Longevity tier. Join Excell Circle to track your rewards.</div>
+        </div>
+        <a href="https://www.excellnutrients.com/loyalty.html" class="btn-loyalty">Join Excell Circle →</a>
+      </div>
+
+      <button class="reset-btn" onclick="resetAssessment()">↩ New Assessment</button>
+
+      <p style="font-size:.65rem;color:var(--ink-muted);text-align:center;margin-top:16px;line-height:1.6;">
+        Excell Digital Twin Engine · Powered by <a href="https://validatedsupplements.com" style="color:var(--sage);" target="_blank">Phytomedix technology</a> ·
+        <a href="https://www.excellnutrients.com" style="color:var(--sage);">excellnutrients.com</a>
+      </p>
+    </div><!-- /dashboard -->
+  </div><!-- /assessTab -->
+
+  <!-- CHECK-IN TAB -->
+  <div id="checkinTab">
+    <div class="card">
+      <h2 class="auth-heading" style="font-size:1.45rem;margin-bottom:4px;">Recalibrate My <em>Twin</em></h2>
+      <p class="auth-sub">Behaviour signals — influence your trajectory without a full assessment.</p>
+      <div class="ci-user-note">
+        <strong>Signed in as:</strong> <span id="ci_user_display">—</span><br>
+        This check-in will link to your active Twin State and increment your cycle.
+      </div>
+      <div class="preview-card">
+        <span class="preview-title">Today's Twin Response — Live Preview</span>
+        <div class="preview-grid">
+          <div class="preview-tile"><div class="preview-tile-label">Responsiveness</div><div class="preview-tile-val" id="prev_resp">1.0</div><div class="preview-tile-sub" id="prev_resp_label">Neutral</div></div>
+          <div class="preview-tile"><div class="preview-tile-label">Momentum Effect</div><div class="preview-tile-val" id="prev_mfx">→ Steady</div><div class="preview-tile-sub">Trajectory modifier</div></div>
+          <div class="preview-tile"><div class="preview-tile-label">Trajectory</div><div class="preview-tile-val" id="prev_traj">→</div><div class="preview-tile-sub" id="prev_traj_label">Stable</div></div>
+        </div>
+        <div class="preview-stmt" id="prev_stmt">If you submit today: your Twin will recalibrate with a Neutral trajectory.</div>
+      </div>
+      <div class="subjective-slider">
+        <div class="slider-header"><span class="slider-label">⚡ Daily Energy</span><span class="slider-value" id="lbl_energy">7 / 10</span></div>
+        <input type="range" id="ci_energy" min="1" max="10" value="7" oninput="updatePreview()">
+        <div class="slider-ticks"><span>1</span><span>5</span><span>10</span></div>
+      </div>
+      <div class="subjective-slider">
+        <div class="slider-header"><span class="slider-label">🌙 Sleep Quality</span><span class="slider-value" id="lbl_sleep">7 / 10</span></div>
+        <input type="range" id="ci_sleep" min="1" max="10" value="7" oninput="updatePreview()">
+        <div class="slider-ticks"><span>1</span><span>5</span><span>10</span></div>
+      </div>
+      <div class="subjective-slider">
+        <div class="slider-header"><span class="slider-label">😮‍💨 Stress Level</span><span class="slider-value" id="lbl_stress">4 / 10</span></div>
+        <input type="range" id="ci_stress" min="1" max="10" value="4" oninput="updatePreview()">
+        <div class="slider-ticks"><span>1</span><span>5</span><span>10</span></div>
+      </div>
+      <div class="subjective-slider">
+        <div class="slider-header"><span class="slider-label">💊 Protocol Adherence</span><span class="slider-value" id="lbl_adherence">80 %</span></div>
+        <input type="range" id="ci_adherence" min="1" max="10" value="8" oninput="updatePreview()">
+        <div class="slider-ticks"><span>10%</span><span>50%</span><span>100%</span></div>
+      </div>
+      <button class="btn-primary" id="checkinBtn" onclick="runCheckin()">Recalibrate My Twin</button>
+      <div id="ci_loading" style="display:none;text-align:center;padding:30px 0;">
+        <div class="spinner-leaf" style="font-size:36px;">🔄</div>
+        <div class="loading-stage" id="ci_stage">Recalibrating…</div>
+      </div>
+      <div id="ci_result" style="display:none;margin-top:14px;" class="card card-sage">
+        <span class="narrative-title">Twin Recalibrated</span>
+        <div id="ci_result_body" style="font-size:.82rem;line-height:1.75;color:var(--ink);font-weight:300;"></div>
+      </div>
+    </div>
+  </div>
+</div><!-- /mainApp -->
+
+<script>
+// ════════════════════════════════════════════════════
+// CONFIG — replace with YOUR deployed GAS URL
+// ════════════════════════════════════════════════════
+var GAS_URL = "https://script.google.com/macros/s/AKfycbzHED_dg0Zbhy3rIvrIL826O7e6Dcw8Mx_QTyi3AKbQ1Ejm9Y4uIFb8bliWiEqao2ZN/exec";
+
+// ════════════════════════════════════════════════════
+// EXCELL PRODUCT CATALOG
+// Maps ingredient names → Excell product + AED price + WhatsApp order link
+// UPDATE THIS with your real products
+// ════════════════════════════════════════════════════
+var PRODUCT_CATALOG = {
+  "Omega-3":            { name:"Excell OmegaMax 1000mg",          price:"AED 89",  whatsapp:"Excell+OmegaMax" },
+  "Magnesium":          { name:"Excell MagElite Glycinate 400mg",  price:"AED 75",  whatsapp:"Excell+MagElite" },
+  "Ashwagandha":        { name:"Excell KSM-66 Ashwagandha 600mg",  price:"AED 95",  whatsapp:"Excell+Ashwagandha" },
+  "Vitamin D3":         { name:"Excell D3+K2 5000IU",              price:"AED 65",  whatsapp:"Excell+D3K2" },
+  "CoQ10":              { name:"Excell CoQ10 Ubiquinol 200mg",     price:"AED 120", whatsapp:"Excell+CoQ10" },
+  "NMN":                { name:"Excell NMN 500mg Longevity",       price:"AED 245", whatsapp:"Excell+NMN" },
+  "Resveratrol":        { name:"Excell Resveratrol Trans 500mg",   price:"AED 130", whatsapp:"Excell+Resveratrol" },
+  "Collagen Peptides":  { name:"Excell Marine Collagen Peptides",  price:"AED 110", whatsapp:"Excell+Collagen" },
+  "Glutathione":        { name:"Excell Glutathione 500mg",         price:"AED 155", whatsapp:"Excell+Glutathione" },
+  "Berberine":          { name:"Excell Berberine HCl 500mg",       price:"AED 98",  whatsapp:"Excell+Berberine" },
+  "Alpha Lipoic Acid":  { name:"Excell ALA R-Form 300mg",          price:"AED 88",  whatsapp:"Excell+ALA" },
+  "Zinc":               { name:"Excell Zinc Bisglycinate 25mg",    price:"AED 55",  whatsapp:"Excell+Zinc" },
+  "Vitamin C":          { name:"Excell Liposomal Vitamin C 1000mg",price:"AED 85",  whatsapp:"Excell+VitC" },
+  "Lion's Mane":        { name:"Excell Lion's Mane Extract 500mg", price:"AED 115", whatsapp:"Excell+LionsMane" },
+  "Bacopa":             { name:"Excell Bacopa Monnieri 300mg",     price:"AED 78",  whatsapp:"Excell+Bacopa" },
+  "Ginkgo":             { name:"Excell Ginkgo Biloba 120mg",       price:"AED 65",  whatsapp:"Excell+Ginkgo" },
+  "Glucosamine":        { name:"Excell Glucosamine Sulphate 1500mg",price:"AED 82", whatsapp:"Excell+Glucosamine" },
+  "Biotin":             { name:"Excell Biotin 10,000mcg",          price:"AED 60",  whatsapp:"Excell+Biotin" },
+  "L-Theanine":         { name:"Excell L-Theanine 200mg",          price:"AED 70",  whatsapp:"Excell+LTheanine" },
+  "Vitamin B6":         { name:"Excell B-Complex Active Form",     price:"AED 72",  whatsapp:"Excell+BComplex" }
+};
+
+var WHATSAPP_NUMBER = "971509172876";
+
+function getProductCTA(ingredientName) {
+  var key = Object.keys(PRODUCT_CATALOG).find(function(k) {
+    return ingredientName.toLowerCase().includes(k.toLowerCase()) || k.toLowerCase().includes(ingredientName.toLowerCase().split(' ')[0]);
+  });
+  if (!key) return '';
+  var p = PRODUCT_CATALOG[key];
+  var msg = encodeURIComponent('Hi, I would like to order ' + p.whatsapp.replace(/\+/g,' ') + ' (' + p.price + ') from my Excell Digital Twin protocol.');
+  return '<div class="product-cta">' +
+    '<div class="product-cta-info">' +
+      '<div class="product-cta-name">' + esc(p.name) + '</div>' +
+      '<div class="product-cta-price">' + esc(p.price) + ' · AED</div>' +
+    '</div>' +
+    '<a href="https://wa.me/' + WHATSAPP_NUMBER + '?text=' + msg + '" class="product-cta-btn whatsapp" target="_blank">💬 Order via WhatsApp</a>' +
+  '</div>';
+}
+
+// ════════════════════════════════════════════════════
+// LANGUAGE TOGGLE
+// ════════════════════════════════════════════════════
+var isAr = false;
+function toggleLang() {
+  isAr = !isAr;
+  document.documentElement.setAttribute('dir', isAr ? 'rtl' : 'ltr');
+  document.documentElement.setAttribute('lang', isAr ? 'ar' : 'en');
+  document.getElementById('langToggle').textContent = isAr ? 'English' : 'عربي';
+  document.querySelectorAll('[data-ar]').forEach(function(el) {
+    var val = isAr ? el.getAttribute('data-ar') : el.getAttribute('data-en');
+    if (val) el.innerHTML = val;
+  });
+}
+
+// ════════════════════════════════════════════════════
+// SESSION
+// ════════════════════════════════════════════════════
+var Session = {
+  save: function(token,userId,expiresAt) {
+    sessionStorage.setItem('excell_token',      token);
+    sessionStorage.setItem('excell_user_id',    userId);
+    sessionStorage.setItem('excell_expires_at', expiresAt);
+  },
+  get: function() {
+    return {
+      token:     sessionStorage.getItem('excell_token'),
+      userId:    sessionStorage.getItem('excell_user_id'),
+      expiresAt: sessionStorage.getItem('excell_expires_at')
+    };
+  },
+  clear: function() {
+    ['excell_token','excell_user_id','excell_expires_at'].forEach(function(k) { sessionStorage.removeItem(k); });
+  },
+  isValid: function() {
+    var s = this.get();
+    if (!s.token || !s.expiresAt) return false;
+    return new Date(s.expiresAt) > new Date();
+  }
+};
+
+// ════════════════════════════════════════════════════
+// SCREENS
+// ════════════════════════════════════════════════════
+function showLoginScreen(msg) {
+  ['loginScreen'].forEach(function(id) { document.getElementById(id).style.display = 'block'; });
+  ['registerScreen','regSuccessScreen','mainApp'].forEach(function(id) { document.getElementById(id).style.display = 'none'; });
+  document.getElementById('logoutBtn').style.display = 'none';
+  document.getElementById('sessionIndicator').className = 'session-indicator';
+  if (msg) {
+    var e = document.getElementById('loginError');
+    e.textContent = msg; e.style.display = 'block';
+  }
+}
+function showRegisterScreen() {
+  document.getElementById('loginScreen').style.display      = 'none';
+  document.getElementById('registerScreen').style.display   = 'block';
+  document.getElementById('regSuccessScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display          = 'none';
+  document.getElementById('logoutBtn').style.display        = 'none';
+  document.getElementById('sessionIndicator').className     = 'session-indicator';
+  regCurrentStep = 1;
+  for (var i=1;i<=3;i++) {
+    var p = document.getElementById('rpanel_'+i);
+    var s = document.getElementById('rstep_'+i);
+    if (p) p.classList.toggle('active', i===1);
+    if (s) { s.classList.remove('active','done'); if(i===1) s.classList.add('active'); }
+  }
+  var e = document.getElementById('regError'); if(e) e.style.display='none';
+}
+function showMainApp() {
+  document.getElementById('loginScreen').style.display      = 'none';
+  document.getElementById('registerScreen').style.display   = 'none';
+  document.getElementById('regSuccessScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display          = 'block';
+  document.getElementById('logoutBtn').style.display        = 'block';
+  document.getElementById('sessionIndicator').className     = 'session-indicator active';
+  var userId = Session.get().userId || '';
+  var ci = document.getElementById('ci_user_display'); if(ci) ci.textContent = userId;
+  startSessionWatcher();
+}
+
+// ════════════════════════════════════════════════════
+// LOGIN
+// ════════════════════════════════════════════════════
+function handleLogin() {
+  var emailEl = document.getElementById('login_email');
+  var pinEl   = document.getElementById('login_pin');
+  var errEl   = document.getElementById('loginError');
+  var btn     = document.getElementById('loginBtn');
+  var email   = emailEl.value.trim();
+  var pin     = pinEl.value.trim();
+  errEl.style.display='none';
+  emailEl.classList.remove('error'); pinEl.classList.remove('error');
+  if (!email||email.indexOf('@')===-1) { emailEl.classList.add('error'); emailEl.focus(); errEl.textContent='Please enter a valid email address.'; errEl.style.display='block'; return; }
+  if (!pin||pin.length<4) { pinEl.classList.add('error'); pinEl.focus(); errEl.textContent='Please enter your PIN.'; errEl.style.display='block'; return; }
+  btn.disabled=true; btn.querySelector('span').textContent='Signing in…';
+  postToGAS({action:'login',user_id:email,pin:pin},20000)
+  .then(function(data) {
+    btn.disabled=false; btn.querySelector('span').textContent='Sign In →';
+    if (data.status==='ok'&&data.token) {
+      Session.save(data.token,data.user_id,data.expires_at);
+      pinEl.value=''; showMainApp();
+    } else {
+      var msgs = {'INVALID_CREDENTIALS':'Incorrect email or PIN. Please try again.','ACCOUNT_LOCKED':data.message||'Account temporarily locked.','SERVICE_UNAVAILABLE':'System temporarily offline. Please try again shortly.','MISSING_CREDENTIALS':'Please enter both email and PIN.'};
+      errEl.textContent = msgs[data.code]||(data.message||'Sign-in failed. Please try again.');
+      errEl.style.display='block';
+    }
+  })
+  .catch(function(err) {
+    btn.disabled=false; btn.querySelector('span').textContent='Sign In →';
+    errEl.textContent = err==='timeout'?'Request timed out. Please try again.':'Connection error. Please check your network.';
+    errEl.style.display='block';
+  });
+}
+
+function handleLogout() {
+  var s = Session.get();
+  if (s.token) postToGAS({action:'logout',user_id:s.userId,token:s.token},8000).catch(function(){});
+  Session.clear();
+  showLoginScreen('You have been signed out.');
+}
+
+// ════════════════════════════════════════════════════
+// SESSION WATCHER
+// ════════════════════════════════════════════════════
+var _sw = null;
+function startSessionWatcher() {
+  if (_sw) clearInterval(_sw);
+  _sw = setInterval(function() {
+    var s = Session.get(); if (!s.token) return;
+    var msLeft = new Date(s.expiresAt) - new Date();
+    var wEl = document.getElementById('sessionWarning');
+    if (msLeft<=0) { clearInterval(_sw); Session.clear(); showLoginScreen('Your session has expired. Please sign in again.'); return; }
+    if (wEl) wEl.style.display = msLeft<=300000 ? 'block' : 'none';
+  }, 10000);
+}
+
+// ════════════════════════════════════════════════════
+// API HELPERS
+// ════════════════════════════════════════════════════
+function callAPI(action, extra, timeout) {
+  if (!Session.isValid()) { Session.clear(); showLoginScreen('Your session has expired. Please sign in again.'); return Promise.reject('session_expired'); }
+  var s = Session.get();
+  var payload = Object.assign({}, extra||{}, {action:action, user_id:s.userId, token:s.token});
+  return postToGAS(payload, timeout||30000).then(function(data) {
+    if (data.code==='SESSION_EXPIRED'||data.code==='MISSING_TOKEN') { Session.clear(); showLoginScreen('Your session has expired.'); throw 'session_expired'; }
+    if (data.code==='SERVICE_UNAVAILABLE') throw 'service_unavailable';
+    if (data.code==='RATE_LIMITED') throw 'rate_limited';
+    return data;
+  });
+}
+function postToGAS(payload, timeout) {
+  return new Promise(function(resolve,reject) {
+    var ctrl = (typeof AbortController!=='undefined') ? new AbortController() : null;
+    var timer = setTimeout(function() { if(ctrl) ctrl.abort(); reject('timeout'); }, timeout||30000);
+    fetch(GAS_URL, {method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload), signal:ctrl?ctrl.signal:undefined})
+    .then(function(r) { if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(d) { clearTimeout(timer); resolve(d); })
+    .catch(function(e) { clearTimeout(timer); reject((e&&e.name==='AbortError')?'timeout':'network'); });
+  });
+}
+
+// ════════════════════════════════════════════════════
+// LOADING STAGES
+// ════════════════════════════════════════════════════
+var STAGES = ['Loading clinical profiles…','Running 6-domain scoring…','Querying product catalog…','Applying safety vetoes…','Applying tier multipliers…','Calculating confidence tiers…','Running Diagnostic Gap Engine…','Writing Twin State…','Generating coach message…'];
+var _si=0, _st=null;
+function startStages() {
+  _si=0;
+  document.getElementById('loadingStage').textContent=STAGES[0];
+  document.getElementById('loadingBar').style.width='5%';
+  _st=setInterval(function() {
+    _si=(_si+1)%STAGES.length;
+    document.getElementById('loadingStage').textContent=STAGES[_si];
+    document.getElementById('loadingBar').style.width=Math.round((_si/STAGES.length)*90+5)+'%';
+  },700);
+}
+function stopStages() { clearInterval(_st); document.getElementById('loadingBar').style.width='100%'; }
+
+// ════════════════════════════════════════════════════
+// UI HELPERS
+// ════════════════════════════════════════════════════
+function markSelected(el,groupId) {
+  var g = document.getElementById(groupId); if(!g) return;
+  g.querySelectorAll('.radio-opt,.tile-opt').forEach(function(i){i.classList.remove('selected');});
+  el.classList.add('selected');
+}
+function markCheckSelected(el) {
+  setTimeout(function() { var cb=el.querySelector('input[type="checkbox"]'); if(cb) el.classList.toggle('selected',cb.checked); },0);
+}
+function initSelectedTiles() {
+  document.querySelectorAll('input[type="radio"]:checked').forEach(function(r) {
+    var l=r.closest('.radio-opt,.tile-opt'); if(l) l.classList.add('selected');
+  });
+}
+function switchTab(tab) {
+  document.getElementById('assessTab').style.display  = tab==='assess'  ? 'block' : 'none';
+  document.getElementById('checkinTab').style.display = tab==='checkin' ? 'block' : 'none';
+  document.getElementById('tab_assess').classList.toggle('active',  tab==='assess');
+  document.getElementById('tab_checkin').classList.toggle('active', tab==='checkin');
+}
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ════════════════════════════════════════════════════
+// PHASE WIZARD
+// ════════════════════════════════════════════════════
+var currentPhase=1;
+function goPhase(n) {
+  if(n>currentPhase&&!validatePhase(currentPhase)) return;
+  for(var i=1;i<=4;i++) {
+    var p=document.getElementById('phase'+i); if(p) p.classList.toggle('active',i===n);
+    var s=document.getElementById('pstep_'+i); if(!s) continue;
+    s.classList.remove('active','done');
+    if(i<n) s.classList.add('done');
+    if(i===n) s.classList.add('active');
+  }
+  if(n===2) {
+    var sx=document.querySelector('input[name="sex"]:checked');
+    var mf=document.getElementById('field_menopause');
+    if(mf) mf.style.display=(sx&&sx.value==='Female')?'flex':'none';
+  }
+  currentPhase=n;
+  var fc=document.getElementById('formCard'); if(fc) fc.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function validatePhase(n) {
+  if(n===1) {
+    var age=parseInt(document.getElementById('a_age').value)||0;
+    if(age<18||age>100) { document.getElementById('a_age').classList.add('error'); document.getElementById('a_age').focus(); return false; }
+    document.getElementById('a_age').classList.remove('error');
+  }
+  return true;
+}
+document.querySelectorAll('input[name="sex"]').forEach(function(r) {
+  r.addEventListener('change',function() {
+    if(currentPhase===2) { var mf=document.getElementById('field_menopause'); if(mf) mf.style.display=this.value==='Female'?'flex':'none'; }
+  });
+});
+function updateSliderLabels() {
+  var e=document.getElementById('a_energy'), s=document.getElementById('a_sleep_q'), st=document.getElementById('a_stress');
+  if(e)  document.getElementById('lbl_energy_a').textContent=e.value+' / 10';
+  if(s)  document.getElementById('lbl_sleep_a').textContent=s.value+' / 10';
+  if(st) document.getElementById('lbl_stress_a').textContent=st.value+' / 10';
+}
+
+// ════════════════════════════════════════════════════
+// ASSESSMENT
+// ════════════════════════════════════════════════════
+function runAssessment() {
+  if(!Session.isValid()) { showLoginScreen('Session expired.'); return; }
+  var s=Session.get();
+  var sexI=document.querySelector('input[name="sex"]:checked');
+  var smoI=document.querySelector('input[name="smoking"]:checked');
+  var dietI=document.querySelector('input[name="diet"]:checked');
+  var exI=document.querySelector('input[name="exercise"]:checked');
+  var slI=document.querySelector('input[name="sleep_hrs"]:checked');
+  var alcI=document.querySelector('input[name="alcohol"]:checked');
+  var condMap=[
+    ['sym_diabetes','Diabetes Type 2'],['sym_bp','Hypertension'],
+    ['sym_chol','High Cholesterol'],['sym_obesity','Obesity / Weight Management'],
+    ['sym_brain','Brain Fog'],['sym_anxiety','Anxiety / Chronic Stress'],
+    ['sym_joints','Joint Pain / Arthritis'],['sym_gut','IBS / Digestive Issues'],
+    ['sym_hormone','Hormonal Imbalance / Low Libido'],['sym_menopause','Menopause'],
+    ['sym_vitd','Vitamin D Deficiency'],['sym_heat','Heat Fatigue / Dehydration'],
+    ['sym_ramadan','Ramadan Fasting Protocol'],['sym_workstress','High-Demand Work Stress']
+  ];
+  var q10=[];
+  condMap.forEach(function(pair) { var el=document.getElementById(pair[0]); if(el&&el.checked) q10.push(pair[1]); });
+  var payload={
+    email:s.userId, name:document.getElementById('a_name').value.trim(),
+    'Q-001':document.getElementById('a_age').value,
+    'Q-002':sexI?sexI.value:'Male',
+    'Q-003':smoI?smoI.value:'Never',
+    'Q-010':q10.join('; '),
+    'Q-019':document.getElementById('a_height').value,
+    'Q-021':document.getElementById('a_weight').value,
+    'Q-006':dietI?dietI.value:'Balanced',
+    'Q-exercise':exI?exI.value:'1–2x / week',
+    'Q-sleep-hrs':slI?slI.value:'7–8h',
+    'Q-alcohol':alcI?alcI.value:'None',
+    'Q-023':document.getElementById('a_energy').value,
+    'Q-sleep-qual':document.getElementById('a_sleep_q').value,
+    'Q-stress':document.getElementById('a_stress').value
+  };
+  document.getElementById('formCard').style.display='none';
+  document.getElementById('loadingOverlay').style.display='block';
+  startStages();
+  callAPI('run_engine',payload,35000)
+  .then(function(data) {
+    stopStages();
+    document.getElementById('loadingOverlay').style.display='none';
+    if(data.status==='success'&&data.output) { renderDashboard(data.output); }
+    else { document.getElementById('formCard').style.display='block'; showErrorPanel(data.code||'engine_error','assess'); }
+  })
+  .catch(function(err) {
+    stopStages();
+    document.getElementById('loadingOverlay').style.display='none';
+    if(err!=='session_expired') { document.getElementById('formCard').style.display='block'; showErrorPanel(err,'assess'); }
+  });
+}
+
+// ════════════════════════════════════════════════════
+// CHECK-IN
+// ════════════════════════════════════════════════════
+function runCheckin() {
+  if(!Session.isValid()) { showLoginScreen('Session expired.'); return; }
+  var s=Session.get();
+  var adh=parseInt(document.getElementById('ci_adherence').value)*10;
+  var payload={email:s.userId,adherence:adh,energy_score:document.getElementById('ci_energy').value,sleep_quality:document.getElementById('ci_sleep').value,stress_level:document.getElementById('ci_stress').value,age:35,'Q-002':'Unknown','Q-010':''};
+  document.getElementById('checkinBtn').style.display='none';
+  document.getElementById('ci_loading').style.display='block';
+  document.getElementById('ci_result').style.display='none';
+  callAPI('checkin',payload,20000)
+  .then(function(data) {
+    document.getElementById('ci_loading').style.display='none';
+    document.getElementById('checkinBtn').style.display='block';
+    if(data.status==='success'&&data.output) {
+      var out=data.output;
+      var resp=parseFloat(out.responsiveness)||1.0;
+      var info=respToLabel(resp);
+      document.getElementById('ci_result_body').innerHTML=
+        '<strong>Cycle '+(out.cycleNumber||'—')+' complete.</strong><br><br>'+
+        'Your Twin recalibrated with <strong>'+info.label+'</strong> responsiveness ('+resp.toFixed(1)+'x).<br><br>'+
+        'Updated trajectory: <strong>'+esc(out.lifecycle||'—')+'</strong><br>'+
+        '90-day projection: <strong>'+(out.projection90d||'—')+'/100</strong><br>'+
+        'Momentum: <strong>'+(out.momentum>=0?'+':'')+(out.momentum||0)+'</strong><br><br>'+
+        '<em>'+esc(out.coachMessage||'')+'</em>';
+      document.getElementById('ci_result').style.display='block';
+    } else { showErrorPanel(data.code||'engine_error','checkin'); }
+  })
+  .catch(function(err) {
+    document.getElementById('ci_loading').style.display='none';
+    document.getElementById('checkinBtn').style.display='block';
+    if(err!=='session_expired') showErrorPanel(err,'checkin');
+  });
+}
+
+// ════════════════════════════════════════════════════
+// BEHAVIOUR PREVIEW
+// ════════════════════════════════════════════════════
+function updatePreview() {
+  var a=parseInt(document.getElementById('ci_adherence').value)*10;
+  document.getElementById('lbl_energy').textContent    = document.getElementById('ci_energy').value+' / 10';
+  document.getElementById('lbl_sleep').textContent     = document.getElementById('ci_sleep').value+' / 10';
+  document.getElementById('lbl_stress').textContent    = document.getElementById('ci_stress').value+' / 10';
+  document.getElementById('lbl_adherence').textContent = a+' %';
+  var resp=calcResponsiveness(a);
+  var info=respToLabel(resp);
+  document.getElementById('prev_resp').textContent       = resp.toFixed(1);
+  document.getElementById('prev_resp_label').textContent = info.label;
+  document.getElementById('prev_mfx').textContent        = info.mfx;
+  document.getElementById('prev_traj').textContent       = info.traj;
+  document.getElementById('prev_traj_label').textContent = info.trajLabel;
+  document.getElementById('prev_stmt').textContent       = 'If you submit today: your Twin will recalibrate with a '+info.label+' trajectory.';
+}
+function calcResponsiveness(a) { return a>=90?1.1:a>=70?1.0:a>=50?0.8:0.6; }
+function respToLabel(r) {
+  if(r>=1.1) return {label:'Accelerating',mfx:'↑ Compounding',traj:'↗',trajLabel:'Improving'};
+  if(r>=1.0) return {label:'Neutral',     mfx:'→ Steady',     traj:'→',trajLabel:'Stable'};
+  if(r>=0.8) return {label:'Slowed',      mfx:'↓ Drag',       traj:'→',trajLabel:'Slowing'};
+  return            {label:'Stagnating',  mfx:'⬇ Blocked',    traj:'↘',trajLabel:'At Risk'};
+}
+
+// ════════════════════════════════════════════════════
+// ERROR PANEL
+// ════════════════════════════════════════════════════
+function showErrorPanel(reason,context) {
+  var old=document.getElementById('errorPanel'); if(old) old.remove();
+  var title=reason==='timeout'?'⏱ Request timed out':reason==='rate_limited'?'⏳ Too many requests':reason==='service_unavailable'?'🔧 Service offline':reason==='network'?'📡 Network error':'⚠️ Engine error';
+  var extra=reason==='timeout'?'<li>Script cold start — wait 30s and retry</li>':reason==='rate_limited'?'<li>Wait 60 seconds before retrying</li>':reason==='network'?'<li>Check internet connection</li>':'<li>Check Apps Script Executions log</li>';
+  var panel=document.createElement('div');
+  panel.id='errorPanel';
+  panel.className='error-panel';
+  panel.innerHTML='<div class="error-panel-title">'+title+'</div><ol>'+
+    '<li>Deploy → Manage deployments → confirm Active</li>'+
+    '<li>Who has access must be <strong>Anyone</strong></li>'+
+    '<li>Execute as: must be <em>Me</em></li>'+
+    '<li>Use the <strong>/exec</strong> URL — not /dev</li>'+
+    extra+'</ol>'+
+    '<div class="error-url">URL: '+esc(GAS_URL)+'</div>'+
+    '<button onclick="document.getElementById(\'errorPanel\').remove();" class="btn-outline" style="width:100%;">Dismiss &amp; Try Again</button>';
+  var target=context==='checkin'?document.getElementById('checkinBtn'):document.getElementById('formCard');
+  if(target&&target.parentNode) target.parentNode.insertBefore(panel,target);
+  else document.getElementById('mainApp').appendChild(panel);
+}
+
+// ════════════════════════════════════════════════════
+// RESET
+// ════════════════════════════════════════════════════
+function resetAssessment() {
+  document.getElementById('dashboard').style.display='none';
+  document.getElementById('formCard').style.display='block';
+  currentPhase=1; goPhase(1);
+  var ep=document.getElementById('errorPanel'); if(ep) ep.remove();
+  if (window.twinRadarChart) { window.twinRadarChart.destroy(); window.twinRadarChart=null; }
+}
+
+// ════════════════════════════════════════════════════
+// DASHBOARD RENDER
+// ════════════════════════════════════════════════════
+function renderDashboard(twin) {
+  document.getElementById('dashboard').style.display='block';
+  document.getElementById('disp_coach').textContent=twin.coachMessage||'';
+  var evo=(twin.evolutionStatus||'baseline').toLowerCase();
+  var lifecycle=twin.lifecycle||'';
+  var resp=parseFloat(twin.responsiveness)||1.0;
+  var info=respToLabel(resp);
+  var evoBadgeMap={baseline:{icon:'◎',label:'BASELINE'},improving:{icon:'↑',label:'IMPROVING'},stable:{icon:'→',label:'STABLE'},declining:{icon:'↓',label:'DECLINING'}};
+  var badge=evoBadgeMap[evo]||evoBadgeMap.baseline;
+  var lcClass=lifecycle==='Recovery Needed'?' recovery':lifecycle==='Recalibrating'?' recalib':'';
+  var respClass=resp>=1.1?'accelerating':resp>=1.0?'neutral':resp>=0.8?'slowed':'stagnating';
+  document.getElementById('badge_row').innerHTML=
+    '<span class="evo-badge '+evo+'">'+badge.icon+' '+badge.label+'</span>'+
+    (lifecycle?'<span class="lifecycle-pill'+lcClass+'">⬡ '+esc(lifecycle)+'</span>':'')+
+    '<span class="resp-badge '+respClass+'">⚡ '+resp.toFixed(1)+'x '+info.label+'</span>';
+  document.getElementById('disp_score').textContent=twin.overallScore;
+  document.getElementById('disp_bioage').textContent=twin.biologicalAge;
+  document.getElementById('tile_score').className='stat-tile '+evo;
+  document.getElementById('tile_bioage').className='stat-tile '+evo;
+  var mom=parseFloat(twin.momentum)||0;
+  var momEl=document.getElementById('disp_momentum');
+  if(evo==='baseline') { momEl.textContent='—'; document.getElementById('disp_momentum_sub').textContent='first run'; }
+  else {
+    var arrow=mom>3?'↑':mom<-3?'↓':'→';
+    momEl.textContent=arrow+' '+(mom>0?'+':'')+mom;
+    momEl.style.color=mom>3?'var(--improving)':mom<-3?'var(--declining)':'var(--stable)';
+    document.getElementById('tile_momentum').className='stat-tile '+evo;
+  }
+  document.getElementById('disp_cycle').textContent='C'+(twin.cycleNumber||1);
+  document.getElementById('disp_proj').textContent=(twin.projection90d||'—')+'/100';
+  document.getElementById('disp_mult').textContent=(twin.multiplier||1.0).toFixed(1)+'x';
+  document.getElementById('disp_resp').textContent=resp.toFixed(1)+'x';
+
+  // Show consult trigger if any domain score < 60
+  var showConsult = false;
+  if (twin.scores) {
+    var vals = Object.values(twin.scores);
+    showConsult = vals.some(function(v) { return parseFloat(v) < 60; });
+  }
+  var ct = document.getElementById('consultTrigger');
+  if (ct) ct.style.display = showConsult ? 'flex' : 'none';
+
+  renderNarrative(evo,mom,resp,twin.projection90d,twin.overallScore);
+  if(twin.scores) renderRadar(twin.scores);
+  if(twin.protocol) { renderStack(twin.protocol.AM,'am_list'); renderStack(twin.protocol.PM,'pm_list'); }
+  renderLifestyle(twin.lifestyle||[]);
+  renderGapCard(twin);
+}
+
+function renderNarrative(evo,momentum,resp,proj90,score) {
+  var main={baseline:'Your Excell Digital Twin has been initialised. Initial biological load patterns are now mapped across 6 health domains.',improving:'Your recent inputs indicate positive functional adaptation. Current trajectory suggests ongoing improvement across key domains.',stable:'Your system is maintaining functional stability. Future gains depend on sustained protocol adherence and daily check-ins.',declining:'Your recent trajectory suggests emerging biological stress. Protocol guidance has been adjusted to stabilise your progress.'};
+  document.getElementById('narr_main').textContent=main[evo]||main.baseline;
+  var beh=resp>=1.1?'High consistency is amplifying your improvement potential.':resp>=1.0?'Your current consistency is maintaining steady progress.':resp>=0.8?'Reduced adherence may be slowing your optimisation.':'Low engagement is limiting adaptive gains.';
+  var mom=momentum>3?'Functional gains are accelerating.':momentum<-3?'System is entering recalibration phase.':'System remains in stabilisation phase.';
+  var pr=proj90>score?'Projected trajectory indicates forward improvement.':proj90===score?'Projected trajectory remains stable.':'Projected trajectory suggests intervention may help.';
+  document.getElementById('narr_sub').innerHTML='<span>⚡ '+beh+'</span><span>📈 '+mom+'</span><span>🎯 '+pr+'</span>';
+}
+
+function renderRadar(scores) {
+  var ctx=document.getElementById('twinRadar').getContext('2d');
+  if(window.twinRadarChart) window.twinRadarChart.destroy();
+  window.twinRadarChart = new Chart(ctx, {
+    type:'radar',
+    data:{
+      labels:['Metabolic','Cardio','Cognitive','Joints','Gut','Hormonal'],
+      datasets:[{
+        label:'Domain Load',
+        data:[scores.metabolic,scores.cardio,scores.cognitive,scores.joints,scores.gut,scores.hormonal],
+        backgroundColor:'rgba(45,106,79,0.1)', borderColor:'var(--sage)',
+        pointBackgroundColor:'var(--sage)', pointBorderColor:'#fff',
+        pointHoverBackgroundColor:'#fff', pointHoverBorderColor:'var(--sage)',
+        borderWidth:2, pointRadius:4
+      }]
+    },
+    options:{
+      responsive:true,
+      scales:{r:{min:0,max:100,ticks:{display:false,stepSize:25},grid:{color:'rgba(0,0,0,0.05)'},pointLabels:{font:{family:'DM Sans',size:11,weight:'500'},color:'var(--ink-muted)'}}},
+      plugins:{legend:{display:false}}
+    }
+  });
+}
+
+function renderStack(list,containerId) {
+  var el=document.getElementById(containerId);
+  if(!list||list.length===0) { el.innerHTML='<div class="empty-stack">No items for this time block.</div>'; return; }
+  el.innerHTML=list.map(function(item) {
+    var doseParts=[item.dose||''];
+    if(item.final_dose_mg) doseParts.push(item.final_dose_mg+'mg');
+    var productCTA = getProductCTA(item.name||'');
+    return '<div class="supp-card">'+
+      '<div class="supp-top"><span class="supp-name">'+esc(item.name)+'</span>'+
+      '<span class="supp-dose-tag">'+esc(doseParts.join(' · '))+'</span></div>'+
+      (item.hero?'<span class="supp-hero">&ldquo;'+esc(item.hero)+'&rdquo;</span>':'')+
+      (item.ingredients?'<span class="supp-ing">🧪 '+esc(item.ingredients)+'</span>':'')+
+      productCTA+
+      '<details class="clinical-details"><summary>Clinical rationale</summary>'+
+      '<div class="clinical-body">'+
+      (item.why?'<div class="clinical-row"><strong>Mechanism:</strong> '+esc(item.why)+'</div>':'')+
+      (item.safety?'<div class="clinical-row warn"><strong>Safety note:</strong> '+esc(item.safety)+'</div>':'')+
+      (item.contraindications&&item.contraindications!=='None'?'<div class="clinical-row warn"><strong>Contraindications:</strong> '+esc(item.contraindications)+'</div>':'')+
+      '</div></details></div>';
+  }).join('');
+}
+
+function renderLifestyle(list) {
+  var el=document.getElementById('life_list');
+  if(!list||list.length===0) { el.innerHTML=''; return; }
+  el.innerHTML=list.map(function(l) {
+    return '<div class="life-card"><span class="life-cat">'+esc(l.category||'')+'</span>'+
+      '<div class="life-title">'+esc(l.title||'')+'</div>'+
+      '<div class="life-text">'+esc(l.text||'')+'</div></div>';
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════
+// GAP CARD
+// ════════════════════════════════════════════════════
+function toggleGapCard() {
+  var body=document.getElementById('gapCardBody');
+  var icon=document.getElementById('gapToggleIcon');
+  var hdr=document.getElementById('gapCardHeader');
+  var open=body.classList.contains('open');
+  body.classList.toggle('open',!open);
+  hdr.classList.toggle('has-body',!open);
+  icon.textContent=open?'▼ Show':'▲ Hide';
+}
+function renderGapCard(twin) {
+  var gaps=twin.gaps||[]; var recs=twin.testRecommendations||[];
+  var card=document.getElementById('gapCard');
+  if(gaps.length===0) { card.style.display='none'; return; }
+  card.style.display='block';
+  var p1Count=twin.p1GapCount||0;
+  document.getElementById('gapCountBadge').textContent=gaps.length+(gaps.length===1?' test recommended':' tests recommended');
+  var depthEl=document.getElementById('depthMessage');
+  depthEl.innerHTML=p1Count>0?'<strong>Your protocol is running at reduced depth.</strong> '+p1Count+(p1Count===1?' priority test':' priority tests')+' would unlock full clinical calibration.':'<strong>Your protocol can be sharpened.</strong> The tests below would confirm domains currently based on lifestyle signals only.';
+  if(p1Count>0) { document.getElementById('gapCardBody').classList.add('open'); document.getElementById('gapCardHeader').classList.add('has-body'); document.getElementById('gapToggleIcon').textContent='▲ Hide'; }
+  var listEl=document.getElementById('testRecList');
+  listEl.innerHTML=(recs.length>0?recs.map(renderTestRecCard):gaps.map(renderGapFallback)).join('');
+}
+function renderTestRecCard(rec) {
+  var pc=(rec.priority||'P3').toLowerCase();
+  var pl=rec.priority==='P1'?rec.priority+' — Required':rec.priority==='P2'?rec.priority+' — Recommended':rec.priority+' — Optional';
+  return '<div class="test-rec-card">'+
+    '<div class="test-rec-top"><span class="test-rec-name">'+esc(rec.panel_name)+'</span><span class="priority-pill '+pc+'">'+pl+'</span></div>'+
+    (rec.biomarkers?'<div class="test-rec-biomarkers">🧪 '+esc(rec.biomarkers)+'</div>':'')+
+    '<div class="test-rec-reason">'+esc(rec.reason)+'</div>'+
+    '<div class="test-rec-meta">'+(rec.estimated_cost?'<span class="test-meta-tag">💰 AED '+esc(rec.estimated_cost)+'</span>':'')+'<span class="test-meta-tag">📍 '+esc(rec.domain)+' domain</span></div>'+
+    (rec.how_to_get_tested?'<div class="test-rec-how">📋 <strong>How to get tested:</strong> '+esc(rec.how_to_get_tested)+'</div>':'')+
+    '</div>';
+}
+function renderGapFallback(gap) {
+  var pc=(gap.priority||'P3').toLowerCase();
+  var dl=(gap.domain||'').charAt(0).toUpperCase()+(gap.domain||'').slice(1);
+  return '<div class="test-rec-card"><div class="test-rec-top"><span class="test-rec-name">'+esc(dl)+' Panel</span><span class="priority-pill '+pc+'">'+esc(gap.priority)+'</span></div><div class="test-rec-reason">'+esc(gap.reason)+'</div><div class="test-rec-meta"><span class="test-meta-tag">📍 '+esc(gap.domain)+' domain</span></div></div>';
+}
+
+// ════════════════════════════════════════════════════
+// REGISTRATION
+// ════════════════════════════════════════════════════
+var regCurrentStep=1;
+function goRegStep(n) {
+  if(n>regCurrentStep&&!validateRegStep(regCurrentStep)) return;
+  for(var i=1;i<=3;i++) {
+    var p=document.getElementById('rpanel_'+i);
+    var s=document.getElementById('rstep_'+i);
+    if(p) p.classList.toggle('active',i===n);
+    if(!s) continue;
+    s.classList.remove('active','done');
+    if(i<n) s.classList.add('done');
+    if(i===n) s.classList.add('active');
+  }
+  if(n===3) {
+    document.getElementById('confirm_email').textContent = document.getElementById('r_email').value.trim();
+    document.getElementById('confirm_name').textContent  = document.getElementById('r_name').value.trim()||'(not provided)';
+    document.getElementById('regError').style.display   = 'none';
+  }
+  regCurrentStep=n;
+}
+function validateRegStep(n) {
+  if(n===1) {
+    var e=document.getElementById('r_email').value.trim();
+    var el=document.getElementById('r_email');
+    if(!e||e.indexOf('@')===-1||e.indexOf('.')===-1) { el.classList.add('error'); el.focus(); return false; }
+    el.classList.remove('error'); return true;
+  }
+  if(n===2) {
+    var pin=document.getElementById('r_pin').value.trim();
+    var pinC=document.getElementById('r_pin_confirm').value.trim();
+    var pinEl=document.getElementById('r_pin');
+    if(!pin||pin.length<6) { pinEl.classList.add('error'); pinEl.focus(); return false; }
+    if(pin!==pinC) {
+      document.getElementById('r_pin_confirm').classList.add('error');
+      document.getElementById('pinMatchMsg').textContent='✗ PINs do not match';
+      document.getElementById('pinMatchMsg').className='pin-match-msg nomatch';
+      document.getElementById('r_pin_confirm').focus(); return false;
+    }
+    return true;
+  }
+  return true;
+}
+function checkPinStrength() {
+  var pin=document.getElementById('r_pin').value;
+  var fill=document.getElementById('pinStrengthFill');
+  var label=document.getElementById('pinStrengthText');
+  if(!pin) { fill.style.width='0'; label.textContent=''; return; }
+  var score=0;
+  if(pin.length>=6) score++; if(pin.length>=8) score++; if(pin.length>=10) score++; if(/[^0-9]/.test(pin)) score++;
+  if(score<=1)      { fill.style.width='33%'; fill.style.background=  'var(--red)';        label.textContent='Weak';     label.className='pin-strength-text weak';   }
+  else if(score<=2) { fill.style.width='66%'; fill.style.background='var(--amber)';         label.textContent='Moderate'; label.className='pin-strength-text medium'; }
+  else              { fill.style.width='100%';fill.style.background='var(--sage-light)';    label.textContent='Strong';   label.className='pin-strength-text strong'; }
+  checkPinMatch();
+}
+function checkPinMatch() {
+  var pin=document.getElementById('r_pin').value;
+  var pinC=document.getElementById('r_pin_confirm').value;
+  var msg=document.getElementById('pinMatchMsg');
+  var pinCEl=document.getElementById('r_pin_confirm');
+  if(!pinC) { msg.textContent=''; msg.className='pin-match-msg'; return; }
+  if(pin===pinC) { msg.textContent='✓ PINs match'; msg.className='pin-match-msg match'; pinCEl.classList.remove('error'); pinCEl.classList.add('success'); }
+  else           { msg.textContent='✗ PINs do not match'; msg.className='pin-match-msg nomatch'; pinCEl.classList.remove('success'); pinCEl.classList.add('error'); }
+}
+function submitRegistration() {
+  var email=document.getElementById('r_email').value.trim();
+  var name=document.getElementById('r_name').value.trim();
+  var pin=document.getElementById('r_pin').value.trim();
+  var errEl=document.getElementById('regError');
+  var btn=document.getElementById('createBtn');
+  errEl.style.display='none';
+  btn.disabled=true; btn.innerHTML='<span class="btn-spinner"></span>Creating…';
+  postToGAS({action:'register',email:email,name:name,pin:pin},20000)
+  .then(function(data) {
+    btn.disabled=false; btn.textContent='Create Account';
+    if(data.status==='ok') { showRegSuccess(pin,email); }
+    else if(data.status==='existing') { var le=document.getElementById('login_email'); if(le) le.value=email; showLoginScreen('Account already exists. Please sign in with your PIN.'); }
+    else {
+      var msgs={'USER_EXISTS':'An account with this email already exists. Sign in instead.','INVALID_EMAIL':'Please enter a valid email address.','PIN_TOO_SHORT':'PIN must be at least 6 characters.','SERVICE_UNAVAILABLE':'Service temporarily offline. Please try again.','MISSING_FIELDS':'Email and PIN are required.'};
+      errEl.textContent=msgs[data.code]||(data.message||'Registration failed. Please try again.');
+      errEl.style.display='block';
+    }
+  })
+  .catch(function(err) {
+    btn.disabled=false; btn.textContent='Create Account';
+    errEl.textContent=err==='timeout'?'Request timed out. Please try again.':'Connection error. Please check your network.';
+    errEl.style.display='block';
+  });
+}
+function showRegSuccess(pin,email) {
+  document.getElementById('registerScreen').style.display='none';
+  document.getElementById('regSuccessScreen').style.display='block';
+  document.getElementById('success_pin_display').textContent=pin;
+  var le=document.getElementById('login_email'); if(le) le.value=email;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function afterRegSuccess() {
+  document.getElementById('regSuccessScreen').style.display='none';
+  document.getElementById('loginScreen').style.display='block';
+  var errEl=document.getElementById('loginError');
+  if(errEl) { errEl.textContent='✓ Account created! Sign in with your email and PIN.'; errEl.style.cssText='display:block;background:var(--sage-pale);border-color:rgba(116,198,157,.4);color:var(--sage);'; }
+}
+
+// ════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', function() {
+  var pin=document.getElementById('login_pin');
+  if(pin) pin.addEventListener('keydown',function(e){if(e.key==='Enter')handleLogin();});
+  var em=document.getElementById('login_email');
+  if(em) em.addEventListener('keydown',function(e){if(e.key==='Enter'){var p=document.getElementById('login_pin');if(p)p.focus();}});
+  if(Session.isValid()) { showMainApp(); } else { Session.clear(); showLoginScreen(); }
+  initSelectedTiles();
+  updatePreview();
+});
+</script>
+</body>
+</html>
